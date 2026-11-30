@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/settings/web_auth.php';
 require_once __DIR__ . '/settings/database.php';
+require_once __DIR__ . '/settings/nav.php';
 // Ook de alleen-lezen rol mag het eigen wachtwoord wijzigen.
 web_auth_require(false, true);
 $webAuthCsrfToken = web_auth_csrf_token();
@@ -52,54 +53,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
     <title>Account | Smart Air Clock</title>
     <link rel="stylesheet" href="stylesheet.css">
 </head>
 
 <body>
-    <nav class="navbar">
-        <div class="logo">
-            🌬 Smart Air Clock
-        </div>
+    <?php render_nav('account.php', '', $webAuthCsrfToken); ?>
 
-        <ul class="nav-links">
-            <li><a href="index.php">Dashboard</a></li>
-            <li><a href="alarms.php">Alarmen</a></li>
-            <li><a href="history.php">Historiek</a></li>
-            <?php if (web_auth_is_admin()): ?><li><a href="settings/settings.php">Instellingen</a></li><?php endif; ?>
-            <li><a href="account.php" aria-current="page">Account</a></li>
-            <li>
-                <form method="post" action="logout.php">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($webAuthCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
-                    <button class="logout-btn" type="submit">Uitloggen</button>
-                </form>
-            </li>
-        </ul>
-    </nav>
-
-    <main class="container">
-        <h1 class="page-title">Account</h1>
-        <p class="subtitle">Wijzig je wachtwoord.</p>
+    <main class="page page-narrow">
+        <header class="page-head">
+            <h1>Account</h1>
+            <p>Wijzig je wachtwoord.</p>
+        </header>
 
         <?php if ($error !== null): ?>
-            <div class="login-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div>
+            <div class="notice notice-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div>
         <?php elseif ($message !== null): ?>
-            <p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
+            <div class="notice notice-success" role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></div>
         <?php endif; ?>
 
-        <form method="post" class="login-form">
+        <form method="post" class="glass panel">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($webAuthCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
 
-            <label for="current_password">Huidig wachtwoord</label>
-            <input id="current_password" type="password" name="current_password" autocomplete="current-password" required>
+            <label class="field">Huidig wachtwoord
+                <input type="password" name="current_password" autocomplete="current-password" required>
+            </label>
 
-            <label for="new_password">Nieuw wachtwoord (min. 10 tekens)</label>
-            <input id="new_password" type="password" name="new_password" autocomplete="new-password" minlength="10" required>
+            <label class="field">Nieuw wachtwoord (min. 10 tekens)
+                <input type="password" name="new_password" autocomplete="new-password" minlength="10" required>
+            </label>
 
-            <label for="confirm_password">Herhaal nieuw wachtwoord</label>
-            <input id="confirm_password" type="password" name="confirm_password" autocomplete="new-password" minlength="10" required>
+            <label class="field">Herhaal nieuw wachtwoord
+                <input type="password" name="confirm_password" autocomplete="new-password" minlength="10" required>
+            </label>
 
-            <button class="login-submit" type="submit">Opslaan</button>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Opslaan</button>
+            </div>
         </form>
     </main>
 </body>

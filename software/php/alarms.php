@@ -5,6 +5,7 @@ ini_set('display_startup_errors', 0);
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/settings/web_auth.php';
+require_once __DIR__ . '/settings/nav.php';
 web_auth_require();
 $webAuthCsrfToken = web_auth_csrf_token();
 web_auth_start_session();
@@ -429,51 +430,39 @@ catch (Throwable $error)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alarmen - Smart Air Clock</title>
+    <meta name="theme-color" content="#0b1020">
     <link rel="stylesheet" href="stylesheet.css">
 </head>
 
 <body>
-    <nav class="navbar">
-        <div class="logo">🌬 Smart Air Clock</div>
-        <ul class="nav-links">
-            <li><a href="index.php">Dashboard</a></li>
-            <li><a href="alarms.php" aria-current="page">Alarmen</a></li>
-            <?php if (web_auth_is_admin()): ?><li><a href="settings/settings.php">Instellingen</a></li><?php endif; ?>
-            <li><a href="account.php">Account</a></li>
-            <li><a href="history.php">Historiek</a></li>
-            <li>
-                <form method="post" action="logout.php">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($webAuthCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
-                    <button class="logout-btn" type="submit">Uitloggen</button>
-                </form>
-            </li>
-        </ul>
-    </nav>
+    <?php render_nav('alarms.php', '', $webAuthCsrfToken); ?>
 
-    <main class="settings-container alarm-container">
-        <h1>Alarmen</h1>
-        <p class="subtitle">Bekijk en beheer de alarmtijden die naar je Smart Air Clock worden verstuurd.</p>
+    <main class="page page-narrow">
+        <header class="page-head">
+            <h1>Alarmen</h1>
+            <p>Bekijk en beheer de alarmtijden die naar je Smart Air Clock worden verstuurd.</p>
+        </header>
 
         <?php if ($message !== null): ?>
-            <div class="<?= htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>" role="status">
+            <div class="notice <?= htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>" role="status">
                 <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?>
             </div>
         <?php endif; ?>
 
-        <section class="settings-card">
+        <section class="glass panel">
             <h2>Nieuw alarm instellen</h2>
             <?php if (count($alarms) < 5): ?>
                 <form method="post" class="alarm-form">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="action" value="add">
                     <div class="alarm-time-fields">
-                        <label>Uur
+                        <label class="field">Uur
                             <input type="number" name="hour" min="0" max="23" required>
                         </label>
-                        <label>Minuut
+                        <label class="field">Minuut
                             <input type="number" name="minute" min="0" max="59" required>
                         </label>
-                        <label>Geluid
+                        <label class="field">Geluid
                             <select name="soundID" required>
                                 <?php foreach (alarm_sound_options() as $soundId => $soundName): ?>
                                     <option value="<?= $soundId; ?>" <?= $soundId === 1 ? 'selected' : ''; ?>><?= htmlspecialchars($soundName, ENT_QUOTES, 'UTF-8'); ?></option>
@@ -481,19 +470,19 @@ catch (Throwable $error)
                             </select>
                         </label>
                     </div>
-                    <label class="alarm-toggle-label">
+                    <label class="toggle">
                         <input type="hidden" name="enabled" value="0">
                         <input type="checkbox" name="enabled" value="1" checked>
                         Alarm staat aan
                     </label>
-                    <button class="save-btn" type="submit">Alarm toevoegen</button>
+                    <button class="btn btn-primary" type="submit">Alarm toevoegen</button>
                 </form>
             <?php else: ?>
                 <p>Je hebt het maximum van vijf alarmen bereikt.</p>
             <?php endif; ?>
         </section>
 
-        <section class="settings-card">
+        <section class="glass panel">
             <h2>Ingestelde alarmen (<?= count($alarms); ?>/5)</h2>
             <?php if ($alarms === []): ?>
                 <p>Er zijn nog geen alarmen ingesteld.</p>
@@ -520,13 +509,13 @@ catch (Throwable $error)
                                 <input type="hidden" name="action" value="update">
                                 <input type="hidden" name="id" value="<?= (int) $alarm['id']; ?>">
                                 <div class="alarm-time-fields">
-                                    <label>Uur
+                                    <label class="field">Uur
                                         <input type="number" name="hour" min="0" max="23" value="<?= $hour; ?>" required>
                                     </label>
-                                    <label>Minuut
+                                    <label class="field">Minuut
                                         <input type="number" name="minute" min="0" max="59" value="<?= $minute; ?>" required>
                                     </label>
-                                    <label>Geluid
+                                    <label class="field">Geluid
                                         <select name="soundID" required>
                                             <?php foreach ($soundOptions as $optionId => $optionName): ?>
                                                 <option value="<?= $optionId; ?>" <?= $soundId === $optionId ? 'selected' : ''; ?>><?= htmlspecialchars($optionName, ENT_QUOTES, 'UTF-8'); ?></option>
@@ -534,14 +523,14 @@ catch (Throwable $error)
                                         </select>
                                     </label>
                                 </div>
-                                <button class="save-btn" type="submit">Wijzigen</button>
+                                <button class="btn btn-primary" type="submit">Wijzigen</button>
                             </form>
                             <div class="alarm-actions">
                                 <form method="post" class="alarm-toggle-form">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                                     <input type="hidden" name="action" value="toggle">
                                     <input type="hidden" name="id" value="<?= (int) $alarm['id']; ?>">
-                                    <label class="alarm-toggle-label">
+                                    <label class="toggle">
                                         <input
                                             type="checkbox"
                                             name="enabled"
@@ -551,14 +540,14 @@ catch (Throwable $error)
                                         Alarm staat <?= $enabled ? 'aan' : 'uit'; ?>
                                     </label>
                                     <noscript>
-                                        <button class="save-btn" type="submit">Status opslaan</button>
+                                        <button class="btn btn-primary" type="submit">Status opslaan</button>
                                     </noscript>
                                 </form>
                                 <form method="post" class="alarm-delete-form" onsubmit="return confirm('Dit alarm verwijderen?');">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="id" value="<?= (int) $alarm['id']; ?>">
-                                    <button class="reset-btn" type="submit">Verwijderen</button>
+                                    <button class="btn btn-danger" type="submit">Verwijderen</button>
                                 </form>
                             </div>
                         </div>

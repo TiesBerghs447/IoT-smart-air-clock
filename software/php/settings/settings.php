@@ -6,6 +6,7 @@
  */
 require_once __DIR__ . '/config_store.php';
 require_once __DIR__ . '/web_auth.php';
+require_once __DIR__ . '/nav.php';
 web_auth_require_admin();
 $webAuthCsrfToken = web_auth_csrf_token();
 
@@ -67,44 +68,28 @@ elseif ($_SERVER["REQUEST_METHOD"] === "POST")
 <title>Instellingen</title>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
 <link rel="stylesheet" href="../stylesheet.css">
 
 </head>
 
 <body>
+    <?php render_nav('settings/settings.php', '../', $webAuthCsrfToken); ?>
 
-<nav class="navbar">
+<main class="page page-narrow">
 
-    <div class="logo">
-        🌬 Smart Air Clock
-    </div>
-
-    <ul class="nav-links">
-        <li><a href="../index.php">Dashboard</a></li>
-        <li><a href="../alarms.php">Alarmen</a></li>
-        <li><a href="../history.php">Historiek</a></li>
-        <li><a href="settings.php" aria-current="page">Instellingen</a></li>
-        <li>
-            <form method="post" action="../logout.php">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($webAuthCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
-                <button class="logout-btn" type="submit">Uitloggen</button>
-            </form>
-        </li>
-    </ul>
-
-</nav>
-
-<div class="settings-container">
-
-<h1>⚙ Instellingen</h1>
+<header class="page-head">
+    <h1>Instellingen</h1>
+    <p>Grenzen, intervallen, audio en de RGB-led van je Smart Air Clock.</p>
+</header>
 
 <?php if(isset($saved)): ?>
-<div class="success">
+<div class="notice notice-success" role="status">
     Instellingen opgeslagen
 </div>
 <?php endif; ?>
 <?php if(isset($saveError)): ?>
-<div class="error">
+<div class="notice notice-error" role="alert">
     <?= htmlspecialchars($saveError, ENT_QUOTES, 'UTF-8'); ?>
 </div>
 <?php endif; ?>
@@ -112,7 +97,7 @@ elseif ($_SERVER["REQUEST_METHOD"] === "POST")
 <form method="POST">
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($webAuthCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
 
-<div class="settings-card">
+<div class="glass panel">
 
 <h2>CO₂ Grenzen</h2>
 
@@ -134,7 +119,7 @@ value="<?= $config['co2_warning_max']; ?>">
 
 </div>
 
-<div class="settings-card">
+<div class="glass panel">
 
 <h2>Upload</h2>
 
@@ -149,7 +134,7 @@ value="<?= $config['upload_interval']; ?>">
 
 </div>
 
-<div class="settings-card">
+<div class="glass panel">
 
 <h2>Dashboard</h2>
 
@@ -173,7 +158,7 @@ value="<?= $config['config_sync_interval'] ?? 60; ?>">
 
 </div>
 
-<div class="settings-card">
+<div class="glass panel">
 
 <h2>Audio</h2>
 
@@ -194,7 +179,7 @@ max="30"
 name="audio_volume"
 value="<?= $config['audio_volume']; ?>">
 
-<p class="subtitle">Het alarmgeluid kies je per alarm op de pagina Alarmen.</p>
+<p class="panel-hint">Het alarmgeluid kies je per alarm op de pagina Alarmen.</p>
 
 <label for="audio-sound">Geluid testen</label>
 <div class="rgb-control">
@@ -206,16 +191,16 @@ value="<?= $config['audio_volume']; ?>">
         <option value="7">Piano</option>
     </select>
     <div class="rgb-actions">
-        <button class="save-btn" type="button" id="audio-play">Afspelen</button>
-        <button class="save-btn" type="button" id="audio-stop">Stoppen</button>
-        <span id="audio-status" role="status" aria-live="polite"></span>
+        <button class="btn btn-ghost" type="button" id="audio-play">Afspelen</button>
+        <button class="btn btn-ghost" type="button" id="audio-stop">Stoppen</button>
+        <span id="audio-status" class="status-text" role="status" aria-live="polite"></span>
     </div>
 </div>
-<p class="subtitle">Het apparaat voert dit binnen enkele seconden uit, met het opgeslagen volume. Bij "Audio actief" uit blijft het stil.</p>
+<p class="panel-hint">Het apparaat voert dit binnen enkele seconden uit, met het opgeslagen volume. Bij "Audio actief" uit blijft het stil.</p>
 
 </div>
 
-<div class="settings-card">
+<div class="glass panel">
 
 <h2>RGB LED</h2>
 
@@ -223,16 +208,16 @@ value="<?= $config['audio_volume']; ?>">
 <div class="rgb-control">
     <input type="color" id="rgb-color" value="#000000" aria-describedby="rgb-status">
     <div class="rgb-actions">
-        <button class="save-btn" type="button" id="remote-toggle" aria-pressed="false">Remote mode inschakelen</button>
-        <span id="rgb-status" role="status" aria-live="polite">Kleur laden...</span>
+        <button class="btn btn-ghost" type="button" id="remote-toggle" aria-pressed="false">Remote mode inschakelen</button>
+        <span id="rgb-status" class="status-text" role="status" aria-live="polite">Kleur laden...</span>
     </div>
 </div>
 
 </div>
 
-<br>
+<div class="form-actions">
 
-<button class="save-btn" type="submit">
+<button class="btn btn-primary" type="submit">
 
 Opslaan
 
@@ -240,7 +225,7 @@ Opslaan
 
 <button
 type="submit"
-class="reset-btn"
+class="btn btn-danger"
 formaction="reset_settings.php"
 formmethod="post">
 
@@ -248,9 +233,11 @@ Fabrieksinstellingen
 
 </button>
 
+</div>
+
 </form>
 
-</div>
+</main>
 
 <script src="settings.js"></script>
 

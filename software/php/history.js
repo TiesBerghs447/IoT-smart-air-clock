@@ -7,6 +7,11 @@ const chartDefinitions = {
     presenceChart: { label: "Aanwezigheid", key: "presence", color: "#ec4899", min: 0, max: 1, stepSize: 1 }
 };
 
+// Donker thema: assen en raster licht en gedempt.
+Chart.defaults.color = "rgba(226, 232, 250, 0.55)";
+Chart.defaults.borderColor = "rgba(255, 255, 255, 0.06)";
+Chart.defaults.font.family = "Inter, -apple-system, 'Segoe UI', sans-serif";
+
 const charts = new Map();
 let thresholds = { co2_good_max: 800, co2_warning_max: 1200 };
 

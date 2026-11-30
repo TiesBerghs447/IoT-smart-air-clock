@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/settings/web_auth.php';
+require_once __DIR__ . '/settings/nav.php';
 web_auth_require();
 $webAuthCsrfToken = web_auth_csrf_token();
 ?>
@@ -8,206 +9,168 @@ $webAuthCsrfToken = web_auth_csrf_token();
 <html lang="nl">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#0b1020">
     <title>Smart Air Clock</title>
-
     <link rel="stylesheet" href="stylesheet.css">
 </head>
 
-<body>
+<body data-air="good">
+    <?php render_nav('index.php', '', $webAuthCsrfToken); ?>
 
-    <nav class="navbar">
+    <main class="page">
+        <h1 class="sr-only">Dashboard</h1>
 
-    <div class="logo">
-        🌬 Smart Air Clock
-    </div>
+        <div class="dash">
 
-    <ul class="nav-links">
+            <section class="glass tile tile-clock" aria-label="Klok">
+                <p class="eyebrow" id="clockGreeting">&nbsp;</p>
+                <div>
+                    <p class="clock-time num" aria-live="off">
+                        <span id="clockHours">--</span><span class="clock-colon">:</span><span id="clockMinutes">--</span><span class="clock-seconds" id="clockSeconds">--</span>
+                    </p>
+                    <p class="clock-date" id="clockDate"></p>
+                </div>
+            </section>
 
-        <li>
-            <a href="index.php">Dashboard</a>
-        </li>
-
-        <li>
-            <a href="alarms.php">Alarmen</a>
-        </li>
-
-        <?php if (web_auth_is_admin()): ?>
-        <li>
-            <a href="settings/settings.php">Instellingen</a>
-        </li>
-        <?php endif; ?>
-
-        <li>
-            <a href="account.php">Account</a>
-        </li>
-
-        <li>
-            <a href="history.php">Historiek</a>
-        </li>
-
-        <li>
-            <form method="post" action="logout.php">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($webAuthCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
-                <button class="logout-btn" type="submit">Uitloggen</button>
-            </form>
-        </li>
-
-    </ul>
-
-</nav>
-
-    <div class="container">
-
-        <h1 class="page-title">
-            Dashboard
-        </h1>
-
-        <p class="subtitle">
-            Live luchtkwaliteitsmonitor
-        </p>
-
-        <div class="dashboard">
-
-            <div class="card">
-
-                <h2>CO₂</h2>
-
-                <div class="value">
-                    <span id="co2">--</span>
+            <section class="glass tile tile-aq" aria-labelledby="aqTitle">
+                <div class="tile-head">
+                    <h2 class="eyebrow" id="aqTitle">Luchtkwaliteit</h2>
                 </div>
 
-                <div class="unit">
-                    ppm
+                <div class="aq-gauge">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle class="aq-track" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="75 100" />
+                        <circle class="aq-arc" id="aqArc" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="75 100" stroke-dashoffset="75" />
+                    </svg>
+                    <div class="aq-readout">
+                        <span class="aq-value num" id="co2">--</span>
+                        <span class="aq-unit">ppm CO₂ <span id="co2Trend"></span></span>
+                    </div>
                 </div>
 
-            </div>
+                <p class="aq-label" id="aqLabel" role="status">Wachten op meting</p>
+                <p class="aq-advice" id="aqAdvice"></p>
+                <p class="aq-alert" id="aqAlert" hidden>CO₂ stijgt snel. Zet een raam open.</p>
 
-            <div class="card">
-
-                <h2>Temperatuur</h2>
-
-                <div class="value">
-                    <span id="temperature">--</span>
+                <div aria-hidden="true">
+                    <div class="aq-scale" id="aqScale">
+                        <span style="color: var(--aq-excellent)"></span>
+                        <span style="color: var(--aq-good)"></span>
+                        <span style="color: var(--aq-moderate)"></span>
+                        <span style="color: var(--aq-poor)"></span>
+                        <span style="color: var(--aq-danger)"></span>
+                    </div>
+                    <div class="aq-scale-labels"><span>Uitstekend</span><span>Gevaarlijk</span></div>
                 </div>
+            </section>
 
-                <div class="unit">
-                    °C
+            <section class="glass glass-lift tile tile-climate" aria-labelledby="climateTitle">
+                <div class="tile-head">
+                    <h2 class="eyebrow" id="climateTitle">Binnenklimaat</h2>
                 </div>
-
-            </div>
-
-            <div class="card">
-
-                <h2>Vochtigheid</h2>
-
-                <div class="value">
-                    <span id="humidity">--</span>
+                <div class="climate-main">
+                    <div>
+                        <div class="metric-xl num"><span id="temperature">--</span><span class="metric-unit">°C</span></div>
+                        <div class="metric-label">Temperatuur <span class="trend" id="temperatureTrend"></span></div>
+                    </div>
+                    <div>
+                        <div class="metric-lg num"><span id="humidity">--</span><span class="metric-unit">%</span></div>
+                        <div class="metric-label">Vochtigheid <span class="trend" id="humidityTrend"></span></div>
+                    </div>
                 </div>
-
-                <div class="unit">
-                    %
+                <div class="climate-foot">
+                    <span>Luchtdruk</span>
+                    <span><span class="num" id="pressure">--</span> hPa <span class="trend" id="pressureTrend"></span></span>
                 </div>
+            </section>
 
-            </div>
-
-            <div class="card">
-
-                <h2>Luchtdruk</h2>
-
-                <div class="value">
-                    <span id="pressure">--</span>
+            <section class="glass glass-lift tile tile-room" aria-labelledby="roomTitle">
+                <div class="tile-head">
+                    <h2 class="eyebrow" id="roomTitle">Licht</h2>
                 </div>
+                <div class="metric-lg num"><span id="lightPercent">--</span><span class="metric-unit">%</span></div>
+                <div class="light-bar" aria-hidden="true"><span id="lightBar"></span></div>
+                <div class="metric-label" id="lightLabel">Sensorwaarde --</div>
 
-                <div class="unit">
-                    hPa
+                <div class="presence">
+                    <span class="dot" id="presenceDot"></span>
+                    <span id="presence">Aanwezigheid onbekend</span>
                 </div>
+            </section>
 
-            </div>
-            <div class="card">
-
-                <h2>Lichtniveau</h2>
-
-                <div class="value">
-                    <span id="light">--</span>
+            <section class="glass glass-lift tile tile-trend" aria-labelledby="trendTitle">
+                <div class="tile-head">
+                    <h2 class="eyebrow" id="trendTitle">Afgelopen 24 uur</h2>
+                    <div class="segmented" role="group" aria-label="Grafiek kiezen">
+                        <button type="button" data-metric="co2" aria-pressed="true">CO₂</button>
+                        <button type="button" data-metric="temperature" aria-pressed="false">Temp.</button>
+                        <button type="button" data-metric="humidity" aria-pressed="false">Vocht</button>
+                    </div>
                 </div>
-
-                <div class="unit">
-                    0–4095
+                <div class="trend-chart">
+                    <canvas id="trendChart" role="img" aria-label="Verloop van de afgelopen 24 uur"></canvas>
                 </div>
+            </section>
 
-            </div>
-            <div class="card">
-
-                <h2>Aanwezigheid</h2>
-
-                <div class="value">
-                    <span id="presence">--</span>
+            <section class="glass glass-lift tile tile-weather" aria-labelledby="weatherTitle">
+                <div class="tile-head">
+                    <h2 class="eyebrow" id="weatherTitle">Buiten</h2>
+                    <span class="trend">Open-Meteo</span>
                 </div>
-
-                <div class="unit">
-                    0 = nee, 1 = ja
+                <div class="weather-now">
+                    <div class="metric-xl num"><span id="outdoorTemperature">--</span><span class="metric-unit">°C</span></div>
+                    <div class="weather-desc">
+                        <div id="weatherDesc">--</div>
+                        <div class="trend" id="weatherWind"></div>
+                    </div>
                 </div>
-            </div>
-            <div class="card">
+                <div class="forecast" id="forecast" aria-hidden="true"></div>
+                <p class="forecast-caption" id="forecastCaption">Neerslagkans komende 12 uur</p>
+            </section>
 
-                <h2>Buiten (Hasselt)</h2>
-
-                <div class="value">
-                    <span id="outdoorTemperature">--</span>
+            <section class="glass glass-lift tile tile-stats" aria-labelledby="statsTitle">
+                <div class="tile-head">
+                    <h2 class="eyebrow" id="statsTitle">Vandaag in cijfers</h2>
+                    <span class="trend">laatste 24 uur</span>
                 </div>
-
-                <div class="unit">
-                    °C, via Open-Meteo
+                <div class="stats">
+                    <div>
+                        <div class="stat-value num" id="statCleanAir">--</div>
+                        <div class="stat-label">in gezonde lucht</div>
+                    </div>
+                    <div>
+                        <div class="stat-value num" id="statCo2Peak">--</div>
+                        <div class="stat-label">hoogste CO₂ (ppm)</div>
+                    </div>
+                    <div>
+                        <div class="stat-value num" id="statTempRange">--</div>
+                        <div class="stat-label">temperatuur min–max</div>
+                    </div>
+                    <div>
+                        <div class="stat-value num" id="statPresence">--</div>
+                        <div class="stat-label">iemand aanwezig</div>
+                    </div>
                 </div>
+            </section>
 
-            </div>
-            <div class="card">
-
-                <h2>Laatste Update</h2>
-
-                <div
-                    class="value"
-                    id="lastUpdate">
-
-                    --
-
+            <section class="glass glass-lift tile tile-device" aria-labelledby="deviceTitle">
+                <div class="tile-head">
+                    <h2 class="eyebrow" id="deviceTitle">Apparaat</h2>
                 </div>
-
-            </div>
-            <div class="card">
-
-                <h2>ESP32 Status</h2>
-
-                <div
-                    id="deviceStatus"
-                    class="value device-status unknown">
-
-                    --
-
+                <div class="device-state">
+                    <span class="dot" id="deviceDot"></span>
+                    <span id="deviceStatus">Onbekend</span>
                 </div>
-
-            </div>
+                <p class="device-meta" id="lastUpdate">Nog geen meting ontvangen</p>
+            </section>
 
         </div>
+    </main>
 
-        <div class="status">
-
-            <strong>Status:</strong>
-
-            <span id="statusText" class="good">
-                Uitstekend
-            </span>
-
-        </div>
-
-    </div>
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="script.js"></script>
-
 </body>
 
 </html>
