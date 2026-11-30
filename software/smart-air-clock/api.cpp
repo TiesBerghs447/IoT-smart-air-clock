@@ -25,7 +25,12 @@ static bool beginRequest(HTTPClient& http, const char* path)
 
     // Meerdere requests na elkaar (bv. config + alarmen) mogen de
     // watchdog niet laten aflopen.
-    esp_task_wdt_reset();
+    // Tijdens setup() is de loop-taak nog niet bij de watchdog aangemeld: dan
+    // geeft reset() de foutmelding "task not found".
+    if(esp_task_wdt_status(NULL) == ESP_OK)
+    {
+        esp_task_wdt_reset();
+    }
 
     String url = String(API_BASE_URL) + path;
 
@@ -72,7 +77,7 @@ bool downloadLedState(
 
     http.end();
 
-    StaticJsonDocument<256> doc;
+    StaticJsonDocument<512> doc;
 
     if(
         deserializeJson(
