@@ -2,3 +2,7 @@
 <Files "command.json">
     Require all denied
 </Files>
+
+<Files "audio.json">
+    Require all denied
+</Files>

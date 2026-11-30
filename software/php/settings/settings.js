@@ -111,3 +111,34 @@ remoteToggle.addEventListener("click", async () => {
 
 updateRemoteButton();
 loadColor();
+
+// Audio testen: stuurt een afspeel- of stopopdracht naar het apparaat.
+const audioStatus = document.getElementById("audio-status");
+
+async function sendAudio(action) {
+    audioStatus.textContent = "Versturen...";
+
+    try {
+        const response = await fetch("../data/set_audio.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+                csrf_token: csrfToken,
+                action,
+                sound_id: document.getElementById("audio-sound").value
+            })
+        });
+        const result = await readJson(response);
+
+        if (!response.ok || result.status !== "ok") {
+            throw new Error(result.error || `HTTP ${response.status}`);
+        }
+
+        audioStatus.textContent = action === "play" ? "Afspelen verstuurd." : "Stop verstuurd.";
+    } catch (error) {
+        audioStatus.textContent = `Mislukt: ${error.message}`;
+    }
+}
+
+document.getElementById("audio-play").addEventListener("click", () => sendAudio("play"));
+document.getElementById("audio-stop").addEventListener("click", () => sendAudio("stop"));

@@ -45,7 +45,10 @@ bool downloadLedState(
     String& mode,
     int& red,
     int& green,
-    int& blue
+    int& blue,
+    long& audioSeq,
+    String& audioAction,
+    int& audioSound
 )
 {
     HTTPClient http;
@@ -94,6 +97,15 @@ bool downloadLedState(
 
     blue =
         constrain((int)(doc["blue"] | 0), 0, 255);
+
+    audioSeq =
+        doc["audio"]["seq"] | 0L;
+
+    audioAction =
+        doc["audio"]["action"] | "stop";
+
+    audioSound =
+        doc["audio"]["sound_id"] | 0;
 
     return true;
 }

@@ -38,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $errorMessage = 'Te veel foute pogingen. Probeer het over enkele minuten opnieuw.';
                 } elseif ($user && $passwordOk) {
                     $role = $user['role'] === 'viewer' ? 'viewer' : 'admin';
+                    $userId = $user['id'];
                     $db->prepare(
                         'UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = :id'
                     )->execute(['id' => $user['id']]);
@@ -63,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);
             $_SESSION['web_authenticated'] = true;
             $_SESSION['web_role'] = $role;
+            $_SESSION['web_user_id'] = $userId;
 
             $returnTo =
                 $_SESSION['web_auth_return_to'] ?? '';

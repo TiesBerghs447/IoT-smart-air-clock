@@ -22,6 +22,8 @@ De website logt in via de tabel `users` in Supabase (bcrypt-hash, rol `admin` of
 
 ## LED-commando ophalen
 
+Het antwoord bevat ook `audio` (`action` play/stop, `sound_id`, `seq`): de test van de instellingenpagina. `POST /data/set_audio.php` (admin, CSRF) schrijft die opdracht; de ESP voert hem uit zodra `seq` verandert.
+
 `GET /data/get_commando.php` met `X-API-Key` (ESP32) of met een ingelogde websessie (instellingenpagina). `POST /data/set_commando.php` kan alleen vanuit de website (login + CSRF-token).
 
 De tabel `measurements` moet de kolom `light` bevatten. De bestaande kolom `presence` kan als `integer`/`smallint` blijven staan. Voer eenmalig uit op de PostgreSQL-database als `light` nog ontbreekt:

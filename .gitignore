@@ -7,3 +7,4 @@ software/smart-air-clock/secrets.h
 
 # Runtime-bestanden van de server
 software/php/data/command.json
+software/php/data/audio.json

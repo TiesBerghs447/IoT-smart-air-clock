@@ -42,6 +42,10 @@ $webAuthCsrfToken = web_auth_csrf_token();
         <?php endif; ?>
 
         <li>
+            <a href="account.php">Account</a>
+        </li>
+
+        <li>
             <a href="history.php">Historiek</a>
         </li>
 

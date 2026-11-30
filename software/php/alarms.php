@@ -439,6 +439,7 @@ catch (Throwable $error)
             <li><a href="index.php">Dashboard</a></li>
             <li><a href="alarms.php" aria-current="page">Alarmen</a></li>
             <?php if (web_auth_is_admin()): ?><li><a href="settings/settings.php">Instellingen</a></li><?php endif; ?>
+            <li><a href="account.php">Account</a></li>
             <li><a href="history.php">Historiek</a></li>
             <li>
                 <form method="post" action="logout.php">

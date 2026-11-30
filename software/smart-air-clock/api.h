@@ -20,11 +20,15 @@ bool uploadMeasurement(
     time_t timestamp = 0
 );
 
+// audioSeq/audioAction/audioSound: laatste afspeel-/stopopdracht van de website.
 bool downloadLedState(
     String& mode,
     int& red,
     int& green,
-    int& blue
+    int& blue,
+    long& audioSeq,
+    String& audioAction,
+    int& audioSound
 );
 
 bool deleteAlarmServer(int id);

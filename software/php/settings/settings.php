@@ -196,6 +196,23 @@ value="<?= $config['audio_volume']; ?>">
 
 <p class="subtitle">Het alarmgeluid kies je per alarm op de pagina Alarmen.</p>
 
+<label for="audio-sound">Geluid testen</label>
+<div class="rgb-control">
+    <select id="audio-sound">
+        <option value="1">Wake-up geluid</option>
+        <option value="2">Rickroll</option>
+        <option value="4">Star Destroyer</option>
+        <option value="5">Vogels</option>
+        <option value="7">Piano</option>
+    </select>
+    <div class="rgb-actions">
+        <button class="save-btn" type="button" id="audio-play">Afspelen</button>
+        <button class="save-btn" type="button" id="audio-stop">Stoppen</button>
+        <span id="audio-status" role="status" aria-live="polite"></span>
+    </div>
+</div>
+<p class="subtitle">Het apparaat voert dit binnen enkele seconden uit, met het opgeslagen volume. Bij "Audio actief" uit blijft het stil.</p>
+
 </div>
 
 <div class="settings-card">

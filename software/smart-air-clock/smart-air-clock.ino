@@ -744,12 +744,47 @@ void loop()
         LED_POLL_INTERVAL_MS
     )
     {
-        downloadLedState(
-            ledMode,
-            remoteRed,
-            remoteGreen,
-            remoteBlue
-        );
+        long audioSeq = 0;
+        String audioAction;
+        int audioSound = 0;
+
+        if(
+            downloadLedState(
+                ledMode,
+                remoteRed,
+                remoteGreen,
+                remoteBlue,
+                audioSeq,
+                audioAction,
+                audioSound
+            )
+        )
+        {
+            // Eerste antwoord na het opstarten alleen onthouden: een oude
+            // opdracht mag niet opnieuw afspelen.
+            static bool audioSeqKnown = false;
+            static long lastAudioSeq = 0;
+
+            if(audioSeqKnown && audioSeq != lastAudioSeq)
+            {
+                if(audioAction == "play")
+                {
+                    // Een rinkelend alarm gaat voor op een test.
+                    if(deviceConfig.audioEnabled && !isAlarmRinging())
+                    {
+                        audioSetVolume(deviceConfig.audioVolume);
+                        audioPlay(soundTrack(normalizeSoundId(audioSound)));
+                    }
+                }
+                else if(!isAlarmRinging())
+                {
+                    audioStop();
+                }
+            }
+
+            lastAudioSeq = audioSeq;
+            audioSeqKnown = true;
+        }
 
         lastRgbUpdate =
             now;

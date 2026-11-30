@@ -52,7 +52,7 @@ function web_auth_csrf_token(): string
     return $_SESSION['web_auth_csrf_token'];
 }
 
-function web_auth_require(bool $jsonResponse = false): void
+function web_auth_require(bool $jsonResponse = false, bool $allowViewerWrite = false): void
 {
     web_auth_start_session();
 
@@ -61,7 +61,8 @@ function web_auth_require(bool $jsonResponse = false): void
     if (!empty($_SESSION['web_authenticated'])) {
         // Rol "viewer" mag alleen lezen: elke schrijfactie op de site is een POST.
         if (
-            ($_SESSION['web_role'] ?? 'admin') === 'viewer'
+            !$allowViewerWrite
+            && ($_SESSION['web_role'] ?? 'admin') === 'viewer'
             && $_SERVER['REQUEST_METHOD'] !== 'GET'
         ) {
             http_response_code(403);

@@ -25,6 +25,7 @@ $webAuthCsrfToken = web_auth_csrf_token();
             <li><a href="alarms.php">Alarmen</a></li>
             <li><a href="history.php" aria-current="page">Historiek</a></li>
             <?php if (web_auth_is_admin()): ?><li><a href="settings/settings.php">Instellingen</a></li><?php endif; ?>
+            <li><a href="account.php">Account</a></li>
             <li>
                 <form method="post" action="logout.php">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($webAuthCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">

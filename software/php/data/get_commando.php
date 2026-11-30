@@ -19,15 +19,17 @@ if (isset($_SERVER['HTTP_X_API_KEY'])) {
 
 $file = __DIR__ . '/command.json';
 
-if (!file_exists($file))
+$command = is_file($file) ? json_decode(file_get_contents($file), true) : null;
+
+if (!is_array($command))
 {
-    echo json_encode([
-    'led_mode' => 'co2',
-    'red' => 0,
-    'green' => 0,
-    'blue' => 0
-    ]);
-    exit;
+    $command = ['led_mode' => 'co2', 'red' => 0, 'green' => 0, 'blue' => 0];
 }
 
-echo file_get_contents($file);
+$audioFile = __DIR__ . '/audio.json';
+$audio = is_file($audioFile) ? json_decode(file_get_contents($audioFile), true) : null;
+$command['audio'] = is_array($audio)
+    ? $audio
+    : ['action' => 'stop', 'sound_id' => 0, 'seq' => 0];
+
+echo json_encode($command);
