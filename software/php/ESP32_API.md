@@ -6,7 +6,7 @@ Configureer op de PHP-host een omgevingsvariabele `ESP_API_KEY` met minimaal 32 
 
 ## Website-login
 
-De website gebruikt de Render-omgevingsvariabelen `user` en `passcode` voor de loginpagina. Omgevingsvariabelen zijn hoofdlettergevoelig; gebruik exact deze namen. Als een waarde ontbreekt, weigert de login en toont de site een configuratiefout. De dashboard-, alarm-, historie- en instellingenpagina's en de bijbehorende browser-API's vereisen een ingelogde sessie. De ESP32-endpoints blijven hun eigen `ESP_API_KEY`-controle gebruiken.
+De website logt in via de tabel `users` in Supabase (bcrypt-hash, rol `admin` of `viewer`, 15 min blokkade na 5 foute pogingen). De dashboard-, alarm-, historie- en instellingenpagina's en de bijbehorende browser-API's vereisen een ingelogde sessie. De ESP32-endpoints blijven hun eigen `ESP_API_KEY`-controle gebruiken.
 
 ## Metingen verzenden
 

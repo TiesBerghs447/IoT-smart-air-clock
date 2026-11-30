@@ -35,9 +35,11 @@ $webAuthCsrfToken = web_auth_csrf_token();
             <a href="alarms.php">Alarmen</a>
         </li>
 
+        <?php if (web_auth_is_admin()): ?>
         <li>
             <a href="settings/settings.php">Instellingen</a>
         </li>
+        <?php endif; ?>
 
         <li>
             <a href="history.php">Historiek</a>

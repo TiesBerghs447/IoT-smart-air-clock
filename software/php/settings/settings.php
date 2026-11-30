@@ -6,7 +6,7 @@
  */
 require_once __DIR__ . '/config_store.php';
 require_once __DIR__ . '/web_auth.php';
-web_auth_require();
+web_auth_require_admin();
 $webAuthCsrfToken = web_auth_csrf_token();
 
 $config = load_app_config();

@@ -94,6 +94,24 @@ function web_auth_require(bool $jsonResponse = false): void
     exit;
 }
 
+function web_auth_is_admin(): bool
+{
+    web_auth_start_session();
+
+    return ($_SESSION['web_role'] ?? 'admin') === 'admin';
+}
+
+function web_auth_require_admin(): void
+{
+    web_auth_require();
+
+    if (!web_auth_is_admin()) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('Alleen beheerders hebben toegang tot de instellingen.');
+    }
+}
+
 function web_auth_validate_csrf(): bool
 {
     web_auth_start_session();

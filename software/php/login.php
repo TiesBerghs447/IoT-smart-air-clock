@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/settings/web_auth.php';
+require_once __DIR__ . '/settings/database.php';
 web_auth_start_session();
 
 if (!empty($_SESSION['web_authenticated'])) {
@@ -12,39 +13,49 @@ $errorMessage = null;
 $csrfToken = web_auth_csrf_token();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = getenv('user');
-    $passcode = getenv('passcode');
-
-    if (
-        !is_string($username)
-        || $username === ''
-        || !is_string($passcode)
-        || $passcode === ''
-    ) {
-        http_response_code(503);
-        $errorMessage = 'De login is nog niet ingesteld op de server. Controleer de Render-variabelen user en passcode.';
-    } elseif (!web_auth_validate_csrf()) {
+    if (!web_auth_validate_csrf()) {
         http_response_code(400);
         $errorMessage = 'De sessie is verlopen. Vernieuw de pagina en probeer opnieuw.';
     } else {
         $submittedUsername = $_POST['username'] ?? '';
         $submittedPasscode = $_POST['passcode'] ?? '';
-
-        // Optioneel tweede account (alleen-lezen) via env viewer_user/viewer_passcode.
-        $viewerUser = getenv('viewer_user');
-        $viewerPass = getenv('viewer_passcode');
         $role = null;
 
         if (is_string($submittedUsername) && is_string($submittedPasscode)) {
-            if (hash_equals($username, $submittedUsername) && hash_equals($passcode, $submittedPasscode)) {
-                $role = 'admin';
-            } elseif (
-                is_string($viewerUser) && $viewerUser !== ''
-                && is_string($viewerPass) && $viewerPass !== ''
-                && hash_equals($viewerUser, $submittedUsername)
-                && hash_equals($viewerPass, $submittedPasscode)
-            ) {
-                $role = 'viewer';
+            try {
+                $db = database_connection();
+                $statement = $db->prepare(
+                    'SELECT id, password_hash, role, failed_attempts, locked_until
+                     FROM users WHERE username = :username'
+                );
+                $statement->execute(['username' => $submittedUsername]);
+                $user = $statement->fetch(PDO::FETCH_ASSOC);
+
+                $passwordOk = $user && password_verify($submittedPasscode, $user['password_hash']);
+
+                if ($user && $user['locked_until'] !== null && strtotime($user['locked_until']) > time()) {
+                    http_response_code(429);
+                    $errorMessage = 'Te veel foute pogingen. Probeer het over enkele minuten opnieuw.';
+                } elseif ($user && $passwordOk) {
+                    $role = $user['role'] === 'viewer' ? 'viewer' : 'admin';
+                    $db->prepare(
+                        'UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = :id'
+                    )->execute(['id' => $user['id']]);
+                } elseif ($user) {
+                    // 5 foute pogingen = 15 minuten blokkade.
+                    $db->prepare(
+                        "UPDATE users SET failed_attempts = failed_attempts + 1,
+                            locked_until = CASE WHEN failed_attempts + 1 >= 5
+                                THEN now() + interval '15 minutes' END,
+                            failed_attempts = CASE WHEN failed_attempts + 1 >= 5
+                                THEN 0 ELSE failed_attempts + 1 END
+                         WHERE id = :id"
+                    )->execute(['id' => $user['id']]);
+                }
+            } catch (PDOException $error) {
+                error_log('Login-database fout: ' . $error->getMessage());
+                http_response_code(503);
+                $errorMessage = 'Inloggen is tijdelijk niet beschikbaar.';
             }
         }
 
@@ -76,9 +87,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Elke foute poging 1 s vertragen: maakt wachtwoorden raden via
         // brute force veel trager.
-        sleep(1);
-        http_response_code(401);
-        $errorMessage = 'Gebruikersnaam of wachtwoord is onjuist.';
+        if ($errorMessage === null) {
+            sleep(1);
+            http_response_code(401);
+            $errorMessage = 'Gebruikersnaam of wachtwoord is onjuist.';
+        }
     }
 }
 ?>

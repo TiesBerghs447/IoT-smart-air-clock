@@ -219,12 +219,13 @@ syntax van alle PHP- en JavaScript-bestanden.
 
 ## Gebruikersrollen
 
-Inloggen gebeurt via Render-omgevingsvariabelen:
+Inloggen gebeurt via de tabel `users` in Supabase (wachtwoorden als bcrypt-hash).
+Na 5 foute pogingen is het account 15 minuten geblokkeerd.
 
-| Variabelen | Rol | Rechten |
-|------------|-----|---------|
-| `user`, `passcode` | admin | Alles bekijken en wijzigen |
-| `viewer_user`, `viewer_passcode` (optioneel) | viewer | Alleen bekijken; wijzigen geeft HTTP 403 |
+| Rol | Rechten |
+|-----|---------|
+| `admin` | Alles bekijken en wijzigen |
+| `viewer` | Alleen bekijken; wijzigen geeft HTTP 403 |
 
 ---
 # Auteur

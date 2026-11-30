@@ -5,7 +5,7 @@
  */
 require_once __DIR__ . '/config_store.php';
 require_once __DIR__ . '/web_auth.php';
-web_auth_require();
+web_auth_require_admin();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
