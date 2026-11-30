@@ -13,7 +13,7 @@ $webAuthCsrfToken = web_auth_csrf_token();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historiek | Smart Air Clock</title>
     <meta name="theme-color" content="#0b1020">
-    <link rel="stylesheet" href="stylesheet.css">
+    <link rel="stylesheet" href="stylesheet.css?v=<?= filemtime(__DIR__ . '/stylesheet.css'); ?>">
 </head>
 
 <body>
@@ -164,7 +164,7 @@ $webAuthCsrfToken = web_auth_csrf_token();
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script src="history.js"></script>
+    <script src="history.js?v=<?= filemtime(__DIR__ . '/history.js'); ?>"></script>
 </body>
 
 </html>

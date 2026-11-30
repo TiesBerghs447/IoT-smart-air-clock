@@ -13,7 +13,7 @@ $webAuthCsrfToken = web_auth_csrf_token();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b1020">
     <title>Smart Air Clock</title>
-    <link rel="stylesheet" href="stylesheet.css">
+    <link rel="stylesheet" href="stylesheet.css?v=<?= filemtime(__DIR__ . '/stylesheet.css'); ?>">
 </head>
 
 <body data-air="good">
@@ -170,7 +170,7 @@ $webAuthCsrfToken = web_auth_csrf_token();
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=<?= filemtime(__DIR__ . '/script.js'); ?>"></script>
 </body>
 
 </html>

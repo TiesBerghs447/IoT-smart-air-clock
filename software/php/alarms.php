@@ -431,7 +431,7 @@ catch (Throwable $error)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alarmen - Smart Air Clock</title>
     <meta name="theme-color" content="#0b1020">
-    <link rel="stylesheet" href="stylesheet.css">
+    <link rel="stylesheet" href="stylesheet.css?v=<?= filemtime(__DIR__ . '/stylesheet.css'); ?>">
 </head>
 
 <body>
