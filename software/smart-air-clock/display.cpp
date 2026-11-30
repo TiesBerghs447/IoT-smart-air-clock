@@ -20,6 +20,10 @@ Adafruit_SSD1306 display(
     -1
 );
 
+// false als het scherm niet gevonden werd: de klok, wekker en uploads
+// blijven dan werken, alleen het tekenen wordt overgeslagen.
+static bool displayReady = false;
+
 const char* weekdagen[] =
 {
     "Zondag",
@@ -45,15 +49,15 @@ void initDisplay()
         )
     )
     {
+        // Vroeger: while(true) -> het hele toestel bleef hangen.
         Serial.println(
-            "OLED NIET GEVONDEN"
+            "OLED NIET GEVONDEN, verder zonder scherm"
         );
 
-        while(true)
-        {
-            delay(100);
-        }
+        return;
     }
+
+    displayReady = true;
 
     display.clearDisplay();
     display.display();
@@ -68,6 +72,8 @@ void updateDisplay(
     int Light
 )
 {
+    if(!displayReady) return;
+
     struct tm timeinfo;
 
     char tijd[9] =
@@ -162,6 +168,8 @@ void updateDisplay(
 
 void updateAlarmDisplay()
 {
+    if(!displayReady) return;
+
     display.clearDisplay();
 
     display.setTextColor(
@@ -394,6 +402,8 @@ static int bootLine = 0;
 
 void showBootMessage(const String& message)
 {
+    if(!displayReady) return;
+
     if(bootLine == 0)
     {
         display.clearDisplay();
@@ -424,12 +434,16 @@ void showBootMessage(const String& message)
 
 void clearDisplay()
 {
+    if(!displayReady) return;
+
     display.clearDisplay();
     display.display();
 }
 
 void setDisplayContrast(uint8_t contrast)
 {
+    if(!displayReady) return;
+
     display.ssd1306_command(
         SSD1306_SETCONTRAST
     );
@@ -437,4 +451,4 @@ void setDisplayContrast(uint8_t contrast)
     display.ssd1306_command(
         contrast
     );
-}
+}

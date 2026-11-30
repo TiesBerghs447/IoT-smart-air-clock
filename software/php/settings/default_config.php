@@ -17,11 +17,6 @@ return [
 
     "audio_enabled" => true,
     "audio_volume" => 20,
-    "audio_track" => 1,
-
-    "alarm_enabled" => true,
-    "alarm_hour" => 7,
-    "alarm_minute" => 0,
 
     "display_enabled" => true,
 
@@ -29,4 +24,4 @@ return [
     "orange_enabled" => true,
     "red_enabled" => true
 
-];
+];

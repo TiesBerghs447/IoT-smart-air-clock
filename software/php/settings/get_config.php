@@ -22,9 +22,6 @@ $config['config_sync_interval'] =
  */
 unset($config['device_api_key']);
 
-$config['device_enabled'] =
-    $config['device_enabled'] ?? true;
-
 echo json_encode($config);
 
 ?>

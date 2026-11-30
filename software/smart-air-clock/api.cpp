@@ -103,7 +103,8 @@ bool downloadLedState(
 // wissen, want de server is de bron van waarheid voor de alarmlijst.
 static bool pushLocalAlarms()
 {
-    bool allPushed = true;
+    // Eerst offline verwijderde alarmen ook op de server verwijderen.
+    bool allPushed = retryPendingDeletes();
     bool changed = false;
 
     for(int i = 0; i < getAlarmCount(); i++)

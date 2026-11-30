@@ -31,6 +31,10 @@ const char* soundName(int soundId);  // korte naam voor het OLED-scherm
 // Vervangt alle alarmen in één keer (gebruikt door de server-sync).
 void replaceAlarms(const Alarm* list, int count);
 
+// Probeert alarmen die offline verwijderd zijn alsnog op de server te
+// verwijderen. true = niets meer in de wachtrij.
+bool retryPendingDeletes();
+
 // Markeert een alarm als gesynchroniseerd met de server.
 void markAlarmSynced(int index, int id);
 
@@ -138,4 +142,4 @@ void setAlarmSoundId(
     int soundId
 );
 
-#endif
+#endif

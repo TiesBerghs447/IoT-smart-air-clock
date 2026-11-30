@@ -2,6 +2,7 @@
 const colorInput = document.getElementById("rgb-color");
 const colorStatus = document.getElementById("rgb-status");
 const remoteToggle = document.getElementById("remote-toggle");
+const csrfToken = document.querySelector('input[name="csrf_token"]').value;
 let remoteMode = false;
 
 function toHex(value) {
@@ -48,6 +49,7 @@ async function sendCommand(mode) {
             "Content-Type": "application/x-www-form-urlencoded"
         },
         body: new URLSearchParams({
+            csrf_token: csrfToken,
             led_mode: mode,
             red: String(red),
             green: String(green),

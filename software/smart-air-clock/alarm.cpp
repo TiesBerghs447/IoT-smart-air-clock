@@ -43,6 +43,12 @@ static int lastTriggeredMinute = -1;
 static bool alarmAudioPlaying = false;
 
 static int activeSoundId = DEFAULT_SOUND_ID;
+
+// Server-id's van alarmen die lokaal verwijderd zijn terwijl de server
+// onbereikbaar was. Zonder deze lijst zette de volgende sync het
+// verwijderde alarm gewoon terug.
+static int pendingDeletes[MAX_ALARMS];
+static int pendingDeleteCount = 0;
 static int editSoundId = DEFAULT_SOUND_ID;
 
 extern bool deleteAlarmServer(int id);
@@ -61,13 +67,11 @@ struct SoundInfo
 // Moet overeenkomen met alarm_sound_options() in alarms.php
 // en met de bestanden in de map songs/.
 
-//1 = smoke alarm
-//2 = wake up
-//3 = batterij
-//4 = rick asley
-//5 = bird
-//6 = star destroyer
-//7 = piano
+// Let op: de DFPlayer nummert tracks in de volgorde waarin de bestanden op
+// de SD-kaart gekopieerd zijn, niet volgens de bestandsnaam. Op de geteste
+// SD-kaart is dat: 1 = smoke alarm, 2 = wake up, 3 = batterij,
+// 4 = rick astley, 5 = bird, 6 = star destroyer, 7 = piano.
+// Kopieer je de bestanden opnieuw, controleer dan deze tabel.
 
 static const SoundInfo sounds[] =
 {
@@ -204,6 +208,12 @@ void removeAlarm(int index)
 
         Serial.print("Delete result: ");
         Serial.println(success);
+
+        // Offline? Onthouden en bij de volgende sync opnieuw proberen.
+        if(!success && pendingDeleteCount < MAX_ALARMS)
+        {
+            pendingDeletes[pendingDeleteCount++] = alarmId;
+        }
     }
 
     for(
@@ -270,6 +280,29 @@ void replaceAlarms(const Alarm* list, int count)
     }
 
     saveAlarms();
+}
+
+bool retryPendingDeletes()
+{
+    int remaining = 0;
+
+    for(int i = 0; i < pendingDeleteCount; i++)
+    {
+        if(!deleteAlarmServer(pendingDeletes[i]))
+        {
+            pendingDeletes[remaining++] = pendingDeletes[i];
+        }
+    }
+
+    bool changed = remaining != pendingDeleteCount;
+    pendingDeleteCount = remaining;
+
+    if(changed)
+    {
+        saveAlarms();
+    }
+
+    return pendingDeleteCount == 0;
 }
 
 void markAlarmSynced(int index, int id)
@@ -660,6 +693,15 @@ void saveAlarms()
         prefs.putInt(soundKey, alarms[i].soundID);
     }
 
+    prefs.putInt("delCount", pendingDeleteCount);
+
+    for(int i = 0; i < pendingDeleteCount; i++)
+    {
+        char delKey[16];
+        sprintf(delKey, "del%d", i);
+        prefs.putInt(delKey, pendingDeletes[i]);
+    }
+
     prefs.end();
 }
 
@@ -702,6 +744,16 @@ void loadAlarms()
 
         alarms[i].dirty =
             packed & 0x02;
+    }
+
+    pendingDeleteCount =
+        constrain(prefs.getInt("delCount", 0), 0, MAX_ALARMS);
+
+    for(int i = 0; i < pendingDeleteCount; i++)
+    {
+        char delKey[16];
+        sprintf(delKey, "del%d", i);
+        pendingDeletes[i] = prefs.getInt(delKey, -1);
     }
 
     prefs.end();

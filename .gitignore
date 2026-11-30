@@ -2,3 +2,8 @@
 .idea/
 __pycache__/
 *.log
+# Eigen sleutels/URL: kopieer secrets.example.h naar secrets.h
+software/smart-air-clock/secrets.h
+
+# Runtime-bestanden van de server
+software/php/data/command.json

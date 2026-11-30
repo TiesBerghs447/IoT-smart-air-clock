@@ -74,6 +74,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        // Elke foute poging 1 s vertragen: maakt wachtwoorden raden via
+        // brute force veel trager.
+        sleep(1);
         http_response_code(401);
         $errorMessage = 'Gebruikersnaam of wachtwoord is onjuist.';
     }

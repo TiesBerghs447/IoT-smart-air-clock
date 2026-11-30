@@ -6,9 +6,16 @@
  */
 header('Content-Type: application/json; charset=utf-8');
 
-// Alleen de ESP32 (met API-sleutel) mag het LED-commando ophalen.
-require_once __DIR__ . '/../settings/device_auth.php';
-require_device_api_key();
+// De ESP32 stuurt een API-sleutel mee; de instellingenpagina gebruikt de
+// login-sessie. Vroeger was alleen de sleutel toegestaan, waardoor de
+// kleurkiezer op de instellingenpagina altijd "HTTP 401" gaf.
+if (isset($_SERVER['HTTP_X_API_KEY'])) {
+    require_once __DIR__ . '/../settings/device_auth.php';
+    require_device_api_key();
+} else {
+    require_once __DIR__ . '/../settings/web_auth.php';
+    web_auth_require(true);
+}
 
 $file = __DIR__ . '/command.json';
 
@@ -23,4 +30,4 @@ if (!file_exists($file))
     exit;
 }
 
-echo file_get_contents($file);
+echo file_get_contents($file);

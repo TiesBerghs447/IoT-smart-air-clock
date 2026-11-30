@@ -50,9 +50,6 @@ try
         'audio_volume' =>
             $config['audio_volume'],
 
-        'audio_track' =>
-            $config['audio_track'],
-
         'display_enabled' =>
             $config['display_enabled'],
 

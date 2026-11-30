@@ -20,14 +20,16 @@ if (
 }
 elseif ($_SERVER["REQUEST_METHOD"] === "POST")
 {
+    // Waarden begrenzen: vroeger kon bv. 0 of een negatief getal opgeslagen
+    // worden (LED altijd rood, upload elke loop).
     $config["co2_good_max"] =
-        intval($_POST["co2_good_max"]);
+        max(400, min(5000, intval($_POST["co2_good_max"] ?? 800)));
 
     $config["co2_warning_max"] =
-        intval($_POST["co2_warning_max"]);
+        max($config["co2_good_max"] + 1, min(5000, intval($_POST["co2_warning_max"] ?? 1200)));
 
     $config["upload_interval"] =
-        intval($_POST["upload_interval"]);
+        max(5, min(3600, intval($_POST["upload_interval"] ?? 30)));
 
     $config["refresh_interval"] =
         max(1, min(300, intval($_POST["refresh_interval"] ?? 5)));
@@ -36,11 +38,7 @@ elseif ($_SERVER["REQUEST_METHOD"] === "POST")
         max(15, min(3600, intval($_POST["config_sync_interval"] ?? 60)));
 
     $config["audio_volume"] =
-        intval($_POST["audio_volume"]);
-
-    $audioTrack = intval($_POST["audio_track"] ?? 1);
-    $config["audio_track"] =
-        ($audioTrack >= 1 && $audioTrack <= 10) ? $audioTrack : 1;
+        max(0, min(30, intval($_POST["audio_volume"] ?? 20)));
 
     $config["audio_enabled"] =
         isset($_POST["audio_enabled"]);
@@ -121,12 +119,16 @@ elseif ($_SERVER["REQUEST_METHOD"] === "POST")
 <label>Groen tot</label>
 <input
 type="number"
+min="400"
+max="5000"
 name="co2_good_max"
 value="<?= $config['co2_good_max']; ?>">
 
 <label>Oranje tot</label>
 <input
 type="number"
+min="401"
+max="5000"
 name="co2_warning_max"
 value="<?= $config['co2_warning_max']; ?>">
 
@@ -140,6 +142,8 @@ value="<?= $config['co2_warning_max']; ?>">
 
 <input
 type="number"
+min="5"
+max="3600"
 name="upload_interval"
 value="<?= $config['upload_interval']; ?>">
 
@@ -190,12 +194,7 @@ max="30"
 name="audio_volume"
 value="<?= $config['audio_volume']; ?>">
 
-<label for="audio_track">MP3-track</label>
-<select id="audio_track" name="audio_track">
-<?php for ($track = 1; $track <= 10; $track++): ?>
-    <option value="<?= $track; ?>" <?= (int) ($config['audio_track'] ?? 1) === $track ? 'selected' : ''; ?>>Track <?= $track; ?></option>
-<?php endfor; ?>
-</select>
+<p class="subtitle">Het alarmgeluid kies je per alarm op de pagina Alarmen.</p>
 
 </div>
 

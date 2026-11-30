@@ -34,9 +34,6 @@ return [
     "audio_volume" =>
         20,
 
-    "audio_track" =>
-        1,
-
     // Hardware
     "display_enabled" =>
         true,
@@ -49,4 +46,4 @@ return [
 
     "red_enabled" =>
         true
-];
+];

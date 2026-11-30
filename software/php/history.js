@@ -3,7 +3,7 @@ const chartDefinitions = {
     temperatureChart: { label: "Temperatuur (°C)", key: "temperature", color: "#22c55e" },
     humidityChart: { label: "Vochtigheid (%)", key: "humidity", color: "#a855f7" },
     pressureChart: { label: "Luchtdruk (hPa)", key: "pressure", color: "#f97316" },
-    lightChart: { label: "Lichtniveau", key: "light", color: "#eab308", min: 0, max: 4065 },
+    lightChart: { label: "Lichtniveau", key: "light", color: "#eab308", min: 0, max: 4095 },
     presenceChart: { label: "Aanwezigheid", key: "presence", color: "#ec4899", min: 0, max: 1, stepSize: 1 }
 };
 

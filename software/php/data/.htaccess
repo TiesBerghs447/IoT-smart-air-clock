@@ -1,0 +1,4 @@
+# command.json is alleen voor de ESP (via get_commando.php met API-sleutel).
+<Files "command.json">
+    Require all denied
+</Files>

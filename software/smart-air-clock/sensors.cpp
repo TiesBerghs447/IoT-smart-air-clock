@@ -183,7 +183,7 @@ void updateSensors()
     {
         if (
             co2Ppm >= 350 &&
-            co2Ppm <= 3000
+            co2Ppm <= 5000   // MH-Z19B meet tot 5000 ppm; vroeger 3000 -> hoge waarden bleven "hangen"
         )
         {
             lastValidCo2 = co2Ppm;
@@ -249,4 +249,4 @@ void updatePresence()
     {
         sensorData.presence = false;
     }
-}
+}

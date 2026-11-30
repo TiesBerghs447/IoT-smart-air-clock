@@ -135,8 +135,41 @@ function updateStatus(co2)
     }
 }
 
+// Externe API: buitentemperatuur in Hasselt (Open-Meteo, geen sleutel nodig).
+async function updateOutdoorTemperature()
+{
+    const element = document.getElementById("outdoorTemperature");
+
+    try
+    {
+        const response = await fetch(
+            "https://api.open-meteo.com/v1/forecast?latitude=50.93&longitude=5.34&current=temperature_2m"
+        );
+
+        if (!response.ok)
+        {
+            throw new Error("Open-Meteo niet bereikbaar");
+        }
+
+        const data = await response.json();
+        const temperature = data?.current?.temperature_2m;
+
+        element.innerText = typeof temperature === "number"
+            ? temperature.toFixed(1)
+            : "--";
+    }
+    catch(error)
+    {
+        console.log(error);
+        element.innerText = "--";
+    }
+}
+
 (async () =>
 {
+    updateOutdoorTemperature();
+    setInterval(updateOutdoorTemperature, 10 * 60 * 1000);
+
     await loadConfig();
 
     updateData();

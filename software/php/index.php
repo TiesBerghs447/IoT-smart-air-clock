@@ -130,7 +130,7 @@ $webAuthCsrfToken = web_auth_csrf_token();
                 </div>
 
                 <div class="unit">
-                    0–4065
+                    0–4095
                 </div>
 
             </div>
@@ -146,7 +146,20 @@ $webAuthCsrfToken = web_auth_csrf_token();
                     0 = nee, 1 = ja
                 </div>
             </div>
-                <div class="card">
+            <div class="card">
+
+                <h2>Buiten (Hasselt)</h2>
+
+                <div class="value">
+                    <span id="outdoorTemperature">--</span>
+                </div>
+
+                <div class="unit">
+                    °C, via Open-Meteo
+                </div>
+
+            </div>
+            <div class="card">
 
                 <h2>Laatste Update</h2>
 

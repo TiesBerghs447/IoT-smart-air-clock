@@ -17,6 +17,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST')
     exit;
 }
 
+if (!web_auth_validate_csrf())
+{
+    http_response_code(400);
+    echo json_encode(['error' => 'De sessie is verlopen. Vernieuw de pagina en probeer opnieuw.']);
+    exit;
+}
+
 $ledMode = $_POST['led_mode'] ?? 'co2';
 
 if (

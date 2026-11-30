@@ -16,9 +16,13 @@ De website gebruikt de Render-omgevingsvariabelen `user` en `passcode` voor de l
 
 `POST /settings/save_alarm.php` met `hour`, `minute`, `enabled` (0/1), `soundID` en optioneel `id`. Antwoord: `{"id": n}`. Met `id` wordt het alarm bijgewerkt; zonder `id` wordt een bestaand alarm op hetzelfde tijdstip bijgewerkt of een nieuw aangemaakt. HTTP 409 = al 5 alarmen.
 
+## Alarm verwijderen vanaf het toestel
+
+`POST /settings/delete_alarm.php` met `id`. Antwoord HTTP 200 (ook als het alarm al weg was). Lukt de request niet (bv. offline), dan onthoudt de ESP het id en probeert hij het opnieuw bij de volgende configuratie-sync.
+
 ## LED-commando ophalen
 
-`GET /data/get_commando.php` vereist ook `X-API-Key`.
+`GET /data/get_commando.php` met `X-API-Key` (ESP32) of met een ingelogde websessie (instellingenpagina). `POST /data/set_commando.php` kan alleen vanuit de website (login + CSRF-token).
 
 De tabel `measurements` moet de kolom `light` bevatten. De bestaande kolom `presence` kan als `integer`/`smallint` blijven staan. Voer eenmalig uit op de PostgreSQL-database als `light` nog ontbreekt:
 
@@ -30,7 +34,7 @@ Oude meetrijen blijven voor `light` leeg (`NULL`); nieuwe uploads bevatten beide
 
 ## Instellingen ophalen
 
-`GET /settings/get_device_config.php` vereist dezelfde `X-API-Key`-header. Het JSON-antwoord bevat de CO2-grenzen, upload- en synchronisatie-intervallen, audio-instellingen inclusief `audio_track`, hardware-uitgangen en een `alarms`-array met voor elk alarm `hour`, `minute`, `enabled` en `soundID`. Alarmgeluiden 1 (wake-up), 2 (Rickroll), 4 (Star Destroyer), 5 (vogels) en 7 (piano) kunnen op de alarmenpagina worden gekozen. Geluiden 3 (batterijwaarschuwing) en 6 (CO2-waarschuwing) zijn waarschuwingen en staan daarom niet in deze keuzelijst. Wijzigingen worden in PostgreSQL opgeslagen en zijn op het apparaat actief na de volgende configuratie-update. De firmware haalt deze configuratie op bij het opstarten en daarna volgens `config_sync_interval` (standaard 60 seconden); na een firmware-update moet de ESP opnieuw geflasht worden om dit synchronisatiegedrag te gebruiken.
+`GET /settings/get_device_config.php` vereist dezelfde `X-API-Key`-header. Het JSON-antwoord bevat de CO2-grenzen, upload- en synchronisatie-intervallen, audio-instellingen (`audio_enabled`, `audio_volume`), hardware-uitgangen en een `alarms`-array met voor elk alarm `hour`, `minute`, `enabled` en `soundID`. Alarmgeluiden 1 (wake-up), 2 (Rickroll), 4 (Star Destroyer), 5 (vogels) en 7 (piano) kunnen op de alarmenpagina worden gekozen. Geluiden 3 en 6 zijn gereserveerd voor waarschuwingen en staan daarom niet in deze keuzelijst. Wijzigingen worden in PostgreSQL opgeslagen en zijn op het apparaat actief na de volgende configuratie-update. De firmware haalt deze configuratie op bij het opstarten en daarna volgens `config_sync_interval` (standaard 60 seconden).
 
 `refresh_interval` bepaalt hoe vaak het dashboard nieuwe metingen ophaalt. Het dashboard haalt de instelling tijdens het verversen opnieuw op, zodat een opgeslagen wijziging zonder handmatig herladen van de dashboardpagina actief wordt.
 
@@ -40,6 +44,4 @@ De webinstellingen worden opgeslagen als JSON, niet door `config.php` te herschr
 
 Het JSON-bestand bevat geen ESP API-sleutel. Die blijft in de omgevingsvariabele `ESP_API_KEY` of de serverconfiguratie.
 
-De MP3-keuze is een tracknummer van 1 t/m 10; de SD-kaartbestanden en de DFPlayer-bibliotheek moeten met die nummering overeenkomen. De status op het dashboard is gebaseerd op de laatste opgeslagen meting. Hij wordt offline zodra die ouder is dan drie uploadintervallen, met een minimumgrens van 30 seconden.
-
-De PHP-code configureert de server-API, maar bevat geen ESP-firmware. Voor de firmware is nog bevestiging nodig of het doelbord echt een ESP32-S3 is of de PSoC 6 Pioneer Kit; dit zijn verschillende platforms en SDK's.
+De status op het dashboard is gebaseerd op de laatste opgeslagen meting. Hij wordt offline zodra die ouder is dan drie uploadintervallen, met een minimumgrens van 30 seconden.
