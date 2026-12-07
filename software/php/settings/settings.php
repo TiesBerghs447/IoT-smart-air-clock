@@ -117,6 +117,8 @@ max="5000"
 name="co2_warning_max"
 value="<?= $config['co2_warning_max']; ?>">
 
+<p class="panel-hint">Boven 4000 ppm speelt het apparaat het smoke-alarm af. Met de SET-knop zet je het uit. Deze grens staat vast in de firmware (CO2_EMERGENCY_PPM).</p>
+
 </div>
 
 <div class="glass panel">

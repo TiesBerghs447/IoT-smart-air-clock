@@ -53,6 +53,16 @@ bool powerOffMode = false;
 
 static unsigned long lastPresenceTime = 0;
 
+// Noodalarm bij extreem hoge CO2 (de MH-Z19B meet tot 5000 ppm).
+// Start boven EMERGENCY, stopt vanzelf onder CLEAR; de SET-knop zet hem eerder uit
+// en houdt hem stil tot de CO2 eerst onder CLEAR is gekomen.
+static const int CO2_EMERGENCY_PPM = 4000;
+static const int CO2_EMERGENCY_CLEAR_PPM = 3000;
+static const uint16_t SMOKE_TRACK = 1;   // SD-track 1 = smoke alarm (zie tabel in alarm.cpp)
+
+static bool co2Emergency = false;
+static bool co2EmergencyMuted = false;
+
 static void startWatchdog()
 {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
@@ -327,6 +337,39 @@ void loop()
 
     bool upPress = upPressed();
     bool upHold = upHeld();
+
+    // ==================================================
+    // CO2-NOODALARM
+    // ==================================================
+
+    // Geldt altijd, ook bij uitgeschakeld geluid of power-off: het is een veiligheidswaarschuwing.
+    if(co2Emergency)
+    {
+        if(setPress)
+        {
+            audioStop();
+            co2Emergency = false;
+            co2EmergencyMuted = true;
+            setPress = false;   // niet ook als menu-knop gebruiken
+        }
+        else if(sensorData.co2 < CO2_EMERGENCY_CLEAR_PPM)
+        {
+            audioStop();
+            co2Emergency = false;
+        }
+    }
+    else if(sensorData.co2 > CO2_EMERGENCY_PPM && !co2EmergencyMuted)
+    {
+        stopAlarm();   // een gewoon alarm maakt plaats voor het noodalarm
+        audioSetVolume(deviceConfig.audioVolume);
+        audioPlay(SMOKE_TRACK);
+        co2Emergency = true;
+    }
+
+    if(sensorData.co2 < CO2_EMERGENCY_CLEAR_PPM)
+    {
+        co2EmergencyMuted = false;
+    }
 
     // Wie op een knop drukt, is aanwezig.
     if(
@@ -656,6 +699,7 @@ void loop()
         (
             inMenu ||
             isAlarmRinging() ||
+            co2Emergency ||
             (
                 !displayOffByUser &&
                 deviceConfig.displayEnabled &&
@@ -770,13 +814,13 @@ void loop()
                 if(audioAction == "play")
                 {
                     // Een rinkelend alarm gaat voor op een test.
-                    if(deviceConfig.audioEnabled && !isAlarmRinging())
+                    if(deviceConfig.audioEnabled && !isAlarmRinging() && !co2Emergency)
                     {
                         audioSetVolume(deviceConfig.audioVolume);
                         audioPlay(soundTrack(normalizeSoundId(audioSound)));
                     }
                 }
-                else if(!isAlarmRinging())
+                else if(!isAlarmRinging() && !co2Emergency)
                 {
                     audioStop();
                 }
