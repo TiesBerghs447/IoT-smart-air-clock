@@ -19,6 +19,7 @@ Een slimme IoT-klok die de luchtkwaliteit van een slaapkamer monitort en gebruik
 - [RGB-statusindicatie](#rgb-statusindicatie)
 - [Behuizing](#behuizing)
 - [Dashboard](#dashboard)
+- [Gebruiksaanwijzing](#gebruiksaanwijzing)
 - [Installatie](#installatie)
 
 ---
@@ -610,6 +611,86 @@ Het dashboard toont:
 De historiekpagina toont per sensor een grafiek (Chart.js 4.4.7) met een
 periode naar keuze (uur, dag, week, maand of eigen datums). De CO₂-grafiek
 toont de alarmgrenzen als stippellijnen.
+
+# Gebruiksaanwijzing
+
+## Eerste keer opstarten
+
+1. Steek de klok in (USB-C van de ESP32-S3) of laad de batterij op.
+2. Het scherm toont kort opstartmeldingen. Daarna verschijnen de tijd en de meetwaarden.
+3. Kent de klok nog geen wifi, dan maakt hij zelf het wifi-netwerk **SmartAirClock**.
+   Verbind met je gsm of laptop met dat netwerk. Er opent een portaal (of surf naar
+   `192.168.4.1`): kies je eigen wifi en vul het wachtwoord in. De klok onthoudt dit.
+   Het portaal blijft 2 minuten open; daarna werkt de klok zonder wifi verder.
+4. Zonder wifi werkt de klok lokaal verder (tijd, metingen, wekker). Metingen worden
+   bewaard en later automatisch doorgestuurd zodra er weer wifi is.
+
+## Het scherm en de led
+
+- Het scherm toont de tijd, CO₂ (ppm), temperatuur (°C), vochtigheid (%), luchtdruk (hPa) en
+  het lichtniveau (`L:`).
+- De led toont de luchtkwaliteit: **groen** = goed, **geel** = matig (verluchten is aan te raden),
+  **rood** = slecht (verlucht nu). De grenzen stel je in op het dashboard.
+- Ziet de radar een minuut lang niemand, dan gaan scherm en led uit. Ze gaan vanzelf terug aan
+  als iemand binnenkomt of op een knop drukt.
+- De helderheid van het scherm past zich aan het licht in de kamer aan.
+
+## Knoppen
+
+| Knop | Kort drukken | Lang drukken |
+|------|--------------|--------------|
+| **POWER** | Scherm aan/uit. In een menu: terug. | 2 s: uit-modus (scherm, led en wekker uit). Kort drukken zet hem weer aan. |
+| **SET** | In een menu: bevestigen / volgende stap. Bij een afgaand alarm: alarm stoppen. | 1 s: wekkermenu openen. |
+| **UP** | In een menu: volgende / waarde verhogen (ingedrukt houden = snel optellen). Bij een afgaand alarm: snooze (5 min). | — |
+
+## Wekker instellen op de klok
+
+Er kunnen maximaal **5 wekkers** ingesteld worden.
+
+1. Houd **SET** 1 seconde ingedrukt: de lijst met wekkers verschijnt.
+2. Kies met **UP** een wekker, of **+ NIEUW** om er een toe te voegen. Druk **SET**.
+3. Stel het **uur** in met **UP** en druk **SET**.
+4. Stel de **minuten** in met **UP** en druk **SET**.
+5. Zet de wekker **aan of uit** met **UP** en druk **SET**.
+6. Kies het **geluid** met **UP** (WakeUp, Rick, Star, Vogels, Piano) en druk **SET** om op te slaan.
+   De wekker wordt meteen naar de website gestuurd.
+7. Druk **POWER** om de lijst te sluiten.
+
+**Wekker verwijderen:** open de lijst, kies de wekker met **UP**, houd **POWER** 2 s ingedrukt en
+bevestig met **UP** (of annuleer met **POWER**).
+
+**Als de wekker afgaat:** **SET** = stoppen, **UP** = snooze van 5 minuten. Na 10 minuten stopt hij vanzelf.
+
+## CO₂-noodalarm
+
+Stijgt de CO₂ boven **4000 ppm**, dan speelt de klok een alarmgeluid, ook in de uit-modus of als
+het geluid uitgeschakeld is. Verlucht de kamer meteen. Druk **SET** om het geluid te stoppen. Het
+alarm wordt opnieuw actief zodra de CO₂ eerst onder 3000 ppm gezakt is.
+
+## De website (dashboard)
+
+Surf naar het adres van de server op Render en log in.
+
+| Pagina | Wat je er doet |
+|--------|----------------|
+| **Dashboard** | Actuele CO₂, temperatuur, vochtigheid, luchtdruk, licht en aanwezigheid, met trendpijlen, een grafiek van de afgelopen 24 uur, de buitentemperatuur en of de klok online is. Bij een snelle CO₂-stijging verschijnt een waarschuwing. |
+| **Historiek** | Grafieken per sensor over een uur, dag, week, maand of eigen datums. |
+| **Alarmen** | Wekkers toevoegen, wijzigen, aan/uit zetten en verwijderen. De klok neemt dit automatisch over. |
+| **Instellingen** | CO₂-grenzen voor de ledkleuren, upload- en verversingstijd, geluid aan/uit en volume, een geluid testen, en de led op afstand een eigen kleur geven (remote mode). |
+
+Met een **viewer**-account kan je alles bekijken, maar niets wijzigen.
+
+## Problemen oplossen
+
+| Probleem | Oplossing |
+|----------|-----------|
+| Dashboard zegt "Offline" | Controleer of de klok stroom heeft en wifi ziet. Nieuwe wifi? Herstart de klok: vindt hij de oude wifi niet, dan opent het portaal **SmartAirClock** 2 minuten (zie "Eerste keer opstarten"). |
+| Scherm blijft uit | Druk kort op **POWER**. Staat de klok in de uit-modus, dan zet dezelfde knop hem terug aan. |
+| Geen geluid | Controleer of "Audio actief" aan staat bij Instellingen en of de SD-kaart in de DFPlayer zit. |
+| Verkeerd wekkergeluid | De tracknummers hangen af van de kopieervolgorde op de SD-kaart (zie Installatie, stap 4). |
+| Scherm toont een sensorfout en herstart | Controleer of de kabels van de I²C-sensoren goed vastzitten. |
+
+---
 
 # Installatie
 
