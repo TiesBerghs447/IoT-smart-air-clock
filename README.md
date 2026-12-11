@@ -15,6 +15,7 @@ Een slimme IoT-klok die de luchtkwaliteit van een slaapkamer monitort en gebruik
   - [Aanwezigheidssensor (HLK-LD2410)](#aanwezigheidssensor-hlk-ld2410)
   - [Lichtsensor (LDR)](#lichtsensor-ldr)
 - [RGB-statusindicatie](#rgb-statusindicatie)
+- [Behuizing](#behuizing)
 - [Dashboard](#dashboard)
 - [Installatie](#installatie)
 
@@ -460,6 +461,60 @@ actief is (ADC2 niet).
 
 De grenswaarden zijn standaard 800 en 1200 ppm en kunnen via de configuratie
 worden aangepast.
+
+---
+
+# Behuizing
+
+De behuizing is ontworpen in Fusion 360 en wordt 3D-geprint. De printbestanden
+staan in `case/`:
+
+| Bestand | Onderdeel |
+|---------|-----------|
+| `klok onderkant.stl` | Onderbak met het batterijvak |
+| `klok dak.stl` | Deksel (dak) |
+| `mount hole pin.stl` | Pinnen voor de standoffs |
+| `smart air clock.3mf` | Printproject met alle onderdelen |
+
+## Buitenaanzicht
+
+![Gesloten behuizing met deksel](docs/behuizing/behuizing-gesloten.png)
+
+| Maat | Waarde |
+|------|--------|
+| Hoofdbak, breedte | 95,3 mm |
+| Hoofdbak, hoogte zonder deksel | 50 mm |
+| Totale hoogte met deksel | 90 mm |
+| Batterijvak, breedte | 29,5 mm |
+| Batterijvak, hoogte | 60 mm |
+| Wanddikte | 2,4 mm |
+
+- **Links**: de hoofdbak met het deksel erop. Hierin zitten de pcb, de ESP32-S3
+  en de sensoren.
+- **Rechts**: het lagere batterijvak, apart naast de hoofdbak.
+- **Sleuf bovenop het deksel**: voor de lichtsensor (LDR), zodat die het
+  omgevingslicht van boven meet.
+- **Bovenste sleuf aan de voorkant (in het deksel)**: voor het OLED-scherm.
+- **Onderste sleuf aan de voorkant (in de bak)**: voor de aanwezigheidssensor
+  (HLK-LD2410).
+- **Zijwand**: verticale ventilatiesleuven (2,4 mm breed), zodat de sensoren
+  de kamerlucht meten en de warmte van de ESP32 weg kan.
+- **Deksel**: wordt met 6 magneten (10 × 3 mm) op de bak gehouden. Er zijn
+  geen schroeven nodig om de behuizing te openen.
+
+## Binnenkant
+
+![Open behuizing van boven met standoffs en ventilatiesleuven](docs/behuizing/behuizing-open.png)
+
+- **Standoffs**: de pcb en de batterijmodule rusten op standoffs. Geprinte
+  pinnen (`mount hole pin.stl`) gaan door de montagegaten en houden ze op hun
+  plaats.
+- **Ventilatiesleuven**: in de zijwanden, ver van de warmste onderdelen.
+- **Magneetgaten**: de ronde gaten in de blokken langs de bovenrand houden de
+  magneten van het deksel vast.
+- **Kleine ovale opening (links)**: om de batterij te laden.
+- **Grote ovale opening (rechts)**: voor de USB-poort van de ESP32-S3
+  (programmeren en seriële monitor) zonder de behuizing te openen.
 
 ---
 
