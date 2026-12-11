@@ -21,6 +21,7 @@ Een slimme IoT-klok die de luchtkwaliteit van een slaapkamer monitort en gebruik
 - [Dashboard](#dashboard)
 - [Gebruiksaanwijzing](#gebruiksaanwijzing)
 - [Installatie](#installatie)
+- [Nice-to-haves](#nice-to-haves)
 
 ---
 
@@ -703,8 +704,8 @@ psql "<connectiestring>" -f software/php/schema.sql
 ```
 
 Bestaat de database al, dan kan je het script ook uitvoeren: bestaande tabellen
-blijven ongewijzigd, alleen de index op `measurements.timestamp` wordt
-toegevoegd (dat maakt het dashboard en de historiek sneller).
+blijven ongewijzigd en ontbrekende tabellen (bv. `users`) en de index worden
+toegevoegd. Maak daarna de gebruikers aan (zie [Gebruikersrollen](#gebruikersrollen)).
 
 ## 2. Backend en dashboard (Docker op Render)
 
@@ -715,8 +716,6 @@ toegevoegd (dat maakt het dashboard en de historiek sneller).
 |-----------|--------|
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Gegevens van de PostgreSQL-database |
 | `ESP_API_KEY` | Willekeurige sleutel van minstens 32 tekens (bv. `openssl rand -hex 24`) |
-| `user`, `passcode` | Login voor de admin |
-| `viewer_user`, `viewer_passcode` | Optioneel: login met alleen leesrechten |
 | `SETTINGS_FILE` | Optioneel: bv. `/var/data/settings.json` op een Render Persistent Disk |
 
 Lokaal testen kan ook:
@@ -761,12 +760,174 @@ syntax van alle PHP- en JavaScript-bestanden.
 
 ## Gebruikersrollen
 
-Inloggen gebeurt via Render-omgevingsvariabelen:
+Gebruikers staan in de tabel `users` van de database. Maak ze aan met SQL; het
+wachtwoord wordt met bcrypt gehasht door `pgcrypto` (dat werkt met PHP
+`password_verify()`):
 
-| Variabelen | Rol | Rechten |
-|------------|-----|---------|
-| `user`, `passcode` | admin | Alles bekijken en wijzigen |
-| `viewer_user`, `viewer_passcode` (optioneel) | viewer | Alleen bekijken; wijzigen geeft HTTP 403 |
+```sql
+INSERT INTO users (username, password_hash, role)
+VALUES ('admin',  crypt('kies-een-sterk-wachtwoord', gen_salt('bf')), 'admin'),
+       ('viewer', crypt('nog-een-wachtwoord',        gen_salt('bf')), 'viewer');
+```
+
+| Rol | Rechten |
+|-----|---------|
+| admin | Alles bekijken en wijzigen |
+| viewer | Alleen bekijken; wijzigen geeft HTTP 403 |
+
+Na 5 foute logins wordt een account 15 minuten geblokkeerd. Elke gebruiker kan
+zijn wachtwoord wijzigen op de accountpagina (`account.php`).
+
+---
+
+# Nice-to-haves
+
+Per nice-to-have: wat het doet, waar het in de code staat en hoe het in de demo
+getoond wordt. Bestanden zijn relatief tegenover de root van deze repository.
+
+## 1. Meerdere soorten sensoren
+
+De klok combineert vijf soorten sensoren: CO₂ (MH-Z19B, NDIR), temperatuur en
+vochtigheid (AHT20), luchtdruk (BMP280), aanwezigheid (HLK-LD2410-radar) en licht
+(LDR). Ze gebruiken drie verschillende bussen: I²C, UART en de ADC.
+
+- Code: `software/smart-air-clock/sensors.cpp` (`initSensors()`, `updateSensors()`, `updatePresence()`)
+- Demo: het dashboard toont alle waarden. Adem op de CO₂-sensor: de waarde stijgt en de led kleurt.
+
+## 2. Bidirectionele communicatie
+
+De ESP32 stuurt niet alleen metingen naar de server, hij haalt ook instellingen
+op: CO₂-grenzen, upload-interval, geluid en volume, de wekkers en een led-commando.
+Wekkers die op de klok gemaakt of gewist worden, gaan terug naar de server.
+
+- Code: `software/smart-air-clock/api.cpp` (`downloadLedState()`, `get_device_config.php` ophalen, wekkers synchroniseren),
+  `software/php/settings/get_device_config.php`, `software/php/data/get_commando.php`, `software/php/data/set_commando.php`
+- Demo: zet op de pagina **Instellingen** de led op een eigen kleur (remote mode) of maak een wekker op de
+  pagina **Alarmen**. De klok neemt het over bij de volgende synchronisatie.
+
+## 3. Offline data bufferen en later synchroniseren
+
+Lukt een upload niet (geen wifi of server onbereikbaar), dan bewaart de ESP32 de
+meting met het echte meettijdstip. Zodra er weer verbinding is, stuurt hij elke
+2 seconden de oudste gebufferde meting door. De server zet ze op het juiste
+tijdstip in de database (`timestamp` mag tot 7 dagen oud zijn).
+
+- Code: `software/smart-air-clock/buffer.cpp` (ringbuffer van 240 metingen),
+  `smart-air-clock.ino` (`uploadOrBuffer()`, `flushBuffer()`), `software/php/data/save_data.php` (veld `timestamp`)
+- Beperkingen:
+  - De buffer zit in het RAM: bij stroomverlies of herstart zijn de gebufferde metingen weg.
+  - Bij 240 metingen en een upload elke 30 s is dat ongeveer 2 uur. Is de buffer vol, dan valt de oudste meting weg.
+  - Zonder geldige tijd (nog geen NTP-synchronisatie na het opstarten) wordt er niet gebufferd.
+- Demo: zet de wifi (of hotspot) enkele minuten uit. De seriële monitor toont `Gebufferd, wachtrij = N`.
+  Zet de wifi weer aan: `Buffer verstuurd, nog N`. De historiekgrafiek heeft geen gat.
+
+## 4. Automatisch herstellen na netwerk-, sensor- of serveruitval
+
+- **Netwerk**: valt de wifi weg, dan probeert de klok elke 15 s opnieuw te verbinden, zonder herstart.
+  Lukt wifi niet bij het opstarten, dan werkt de klok lokaal verder (`software/smart-air-clock/netwerk.cpp`).
+- **Server**: elke HTTP-request heeft een timeout van 4 s, dus een trage server blokkeert de klok niet.
+  Mislukte uploads gaan naar de offline buffer (`software/smart-air-clock/api.cpp`).
+- **Sensoren**: wordt de AHT20 of BMP280 niet gevonden bij het opstarten, dan toont het scherm een
+  melding en herstart de klok na 10 s (`sensorFatal()` in `sensors.cpp`). Een mislukte meting
+  geeft geen foute waarde: de vorige geldige waarde blijft staan. Ontbreken de radar of het
+  OLED-scherm, dan werkt de klok zonder verder.
+- Demo: zet de wifi uit en weer aan. De klok verbindt zelf opnieuw en het dashboard springt terug naar "Online".
+
+## 5. Watchdog en uitgebreide foutafhandeling
+
+Een hardware-watchdog bewaakt de hoofdlus. Hangt `loop()` langer dan 30 s vast,
+dan herstart de ESP32 automatisch. Lange netwerkacties resetten de watchdog
+tussendoor, zodat een trage server geen onnodige herstart veroorzaakt.
+
+- Code: `smart-air-clock.ino` (`startWatchdog()`, `WDT_TIMEOUT_S = 30`, `esp_task_wdt_reset()` in `loop()`),
+  `software/smart-air-clock/api.cpp` (`esp_task_wdt_reset()` in `beginRequest()`)
+- Foutafhandeling: ongeldige sensorwaarden worden genegeerd, de server controleert elk veld op bereik
+  (`save_data.php`, HTTP 400) en geeft bij databasefouten een nette JSON-fout.
+- Demo: de seriële monitor toont `Watchdog actief` bij het opstarten. Toon de code en leg uit wat er
+  gebeurt als de lus vastloopt.
+
+## 6. Gebruikersbeheer met verschillende rollen en rechten
+
+Gebruikers staan in de tabel `users` met een rol **admin** of **viewer**.
+Een admin mag alles wijzigen. Een viewer mag alles bekijken, maar elke
+schrijfactie (POST) geeft HTTP 403. Wachtwoorden zijn met bcrypt gehasht, na
+5 foute pogingen wordt een account 15 minuten geblokkeerd, en elke gebruiker
+kan zijn eigen wachtwoord wijzigen.
+
+- Code: `software/php/login.php`, `software/php/settings/web_auth.php`, `software/php/account.php`,
+  tabel `users` in `software/php/schema.sql`
+- Demo: log in als viewer en probeer een instelling op te slaan: dat wordt geweigerd. Log in als admin: het lukt.
+
+## 7. Containerisatie met Docker
+
+De volledige backend (PHP 8.2, Apache, PostgreSQL-driver) draait in één
+Docker-container. Render bouwt die automatisch uit de `Dockerfile`; lokaal werkt
+het met dezelfde image.
+
+- Code: `Dockerfile`
+- Demo: toon de Render-dienst (type Docker) of start lokaal met `docker build` en `docker run` (zie Installatie).
+
+## 8. Koppeling met een externe API
+
+Het dashboard haalt de buitentemperatuur van Hasselt op bij Open-Meteo (gratis,
+geen sleutel nodig). Zo zie je het verschil tussen binnen en buiten, handig om
+te beslissen of verluchten zin heeft.
+
+- Code: `software/php/script.js` (aanroep naar `api.open-meteo.com`)
+- Demo: de kaart **Buiten** op het dashboard.
+
+## 9. Geavanceerde dashboards met filtering, trends en alarmgrenzen
+
+- **Filtering**: de historiek toont elke sensor over een uur, dag, week, maand of eigen datums
+  (`software/php/data/history.php`, `software/php/history.js`).
+- **Trends**: elke waarde krijgt een pijl ↑ ↓ → tegenover 30 minuten eerder (`software/php/data/latest.php`).
+- **Alarmgrenzen**: de CO₂-grafiek toont de grenzen voor matig en slecht als stippellijnen. De
+  grenzen zijn instelbaar op de pagina **Instellingen** en sturen ook de led op de klok.
+- Demo: kies een andere periode in de historiek en wijs de stippellijnen en trendpijlen aan.
+
+## 10. Historische meetwaarden weergeven
+
+Alle metingen worden in PostgreSQL bewaard. De historiekpagina toont ze per
+sensor als grafiek (Chart.js).
+
+- Code: `software/php/history.php`, `software/php/history.js`, `software/php/data/history.php`
+- Demo: open **Historiek** en toon een dag of week aan metingen.
+
+## 11. Een verzorgde en functionele behuizing
+
+Zelf ontworpen in Fusion 360 en 3D-geprint. Zie de sectie [Behuizing](#behuizing).
+
+- Bestanden: `case/` (STL en 3MF), afbeeldingen in `docs/behuizing/`
+- Demo: toon de klok in de behuizing: scherm, radar en lichtsensor zitten achter hun sleuf, het deksel zit vast met magneten.
+
+## 12. Een zelfontworpen PCB
+
+Een eigen printplaat, ontworpen in Altium, waarop de ESP32-S3, de DFPlayer, de
+sensoren, de RGB-led en de connectoren samenkomen.
+
+- Bestanden:
+  - Altium-project: `PCB/SMART-AIR-CLOCK/` (`Sheet1.SchDoc` = schema, `PCB1.PcbDoc` = layout)
+  - Gerbers voor productie: `PCB/gem/` en `PCB/upload/gerber.zip`
+  - 3D-model: `PCB/PCB1.step`
+  - Foto's en afbeeldingen: `docs/pcb/` (schema, layout en de gesoldeerde print)
+- Bekende fout in versie 1: de GND-pinnen van de DFPlayer zijn niet verbonden. Oplossing: een
+  draadbrug van de DFPlayer-GND naar een GND-punt op de print.
+- Demo: toon de gesoldeerde print in de behuizing en het schema in Altium.
+
+## Reserves
+
+Deze punten zitten ook in het project, voor het geval een van de twaalf hierboven niet aanvaard wordt:
+
+- **Data-analyse / detectie van afwijkingen**: stijgt de CO₂ meer dan 300 ppm in 10 minuten,
+  dan toont het dashboard een waarschuwing (`software/php/data/latest.php`).
+- **Externe toegang op een veilige manier**: het dashboard is via internet bereikbaar, alleen
+  via HTTPS en na login, met CSRF-bescherming op elk formulier (`software/php/settings/web_auth.php`).
+- **CI/CD**: een GitHub Action controleert bij elke push de syntax van alle PHP- en
+  JavaScript-bestanden (`.github/workflows/ci.yml`). Render rolt elke push naar `main`
+  automatisch uit (Auto-Deploy).
+- **Correct beheer van secrets**: geen sleutels of wachtwoorden in de code. De API-sleutel en de
+  databasegegevens staan in Render-omgevingsvariabelen, `secrets.h` staat in `.gitignore`, en
+  wachtwoorden zijn gehasht.
 
 ---
 
