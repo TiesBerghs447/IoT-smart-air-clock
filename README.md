@@ -9,7 +9,9 @@ Een slimme IoT-klok die de luchtkwaliteit van een slaapkamer monitort en gebruik
 - [Probleemstelling](#probleemstelling)
 - [Functionaliteiten](#functionaliteiten)
 - [Hardware](#hardware)
+- [Technologiekeuzes](#technologiekeuzes)
 - [Systeemarchitectuur](#systeemarchitectuur)
+  - [Blokschema](#blokschema)
 - [Aansluitschema](#aansluitschema)
 - [Uitleg sensoren](#uitleg-sensoren)
   - [Aanwezigheidssensor (HLK-LD2410)](#aanwezigheidssensor-hlk-ld2410)
@@ -119,7 +121,82 @@ Hiermee kunnen gebruikers actuele en historische gegevens bekijken via een webbr
 
 ---
 
+# Technologiekeuzes
+
+Per onderdeel: wat er gekozen is en waarom.
+
+| Onderdeel | Keuze | Waarom |
+|-----------|-------|--------|
+| Edge device | ESP32-S3 | Wifi zit ingebouwd, dus geen extra module. Hij heeft drie hardware-UART's, precies genoeg voor de MH-Z19B, de DFPlayer en de LD2410-radar. ADC1 blijft bruikbaar terwijl wifi actief is (nodig voor de lichtsensor). Goedkoop en te programmeren in de Arduino IDE. |
+| CO₂-sensor | MH-Z19B | Meet CO₂ echt via NDIR (infrarood). Goedkope gassensoren (bv. CCS811, SGP30) schatten alleen een "eCO₂" uit andere gassen. CO₂ is de belangrijkste waarde voor de slaapkamer, dus een echte meting is nodig. Bereik tot 5000 ppm. |
+| Temperatuur en vochtigheid | AHT20 | Nauwkeurig genoeg voor een kamer (±0,3 °C, ±2 %RV), werkt op 3,3 V en zit op dezelfde I²C-bus als het scherm. |
+| Luchtdruk | BMP280 | Ook I²C op dezelfde bus. Vaak samen met de AHT20 op één module, dus geen extra bedrading. |
+| Aanwezigheid | HLK-LD2410 (24 GHz-radar) | Ziet ook kleine bewegingen (bv. iemand die in bed ligt) en werkt in het donker en door de behuizing heen. Een PIR-sensor ziet alleen bewegende warmte en heeft een opening in de behuizing nodig. |
+| Licht | LDR-module | Eenvoudig en goedkoop. Er is geen exacte lux-waarde nodig: alleen "donker of licht" om de schermhelderheid te regelen. |
+| Scherm | OLED SSD1306 (I²C) | Geen achtergrondverlichting, dus zwart blijft echt zwart in een donkere slaapkamer. Het contrast is regelbaar en er zijn maar twee draden nodig (I²C). |
+| Geluid | DFPlayer Mini + luidspreker | Speelt MP3's van een SD-kaart en stuurt de luidspreker zelf aan. De ESP32 hoeft alleen een tracknummer te sturen via UART, zodat geluid de rest van de code niet vertraagt. |
+| Statusled | RGB-led (PWM) | De luchtkwaliteit is in één oogopslag te zien (groen, geel, rood), ook als het scherm uit staat. |
+| Wifi-instellingen | WiFiManager | Wifi-naam en wachtwoord staan niet in de code. De gebruiker kiest zijn netwerk via het portaal **SmartAirClock**. |
+| Communicatie | HTTPS (REST) met API-sleutel | De ESP32 stuurt elke 30 s één meting en haalt instellingen op: een eenvoudig vraag-en-antwoordpatroon. HTTPS gebruikt poort 443, die op elk netwerk openstaat, en de webserver doet de versleuteling. Een MQTT-broker zou een extra dienst zijn om te hosten en te beveiligen, zonder voordeel bij één toestel. |
+| Backend | PHP 8.2 met Apache, in Docker | Eén container bevat zowel de API als het dashboard. Docker maakt het lokaal en online identiek. |
+| Hosting | Render | Gratis webservice met HTTPS, een beheerde PostgreSQL-database en automatisch opnieuw uitrollen bij elke push naar GitHub. Het eerste plan (InfinityFree) blokkeert verzoeken die niet uit een browser komen met een JavaScript-controle, waardoor de ESP32 er niet naar kon posten. |
+| Database | PostgreSQL | Wordt door Render beheerd aangeboden. Tijdzones (`TIMESTAMPTZ`) en tijdvensters (`INTERVAL '30 minutes'`) zijn ingebouwd, wat de trend- en historiekquery's eenvoudig maakt. |
+| Grafieken | Chart.js | Lichte bibliotheek zonder bouwstap: één script-tag volstaat. Ondersteunt tijdassen en lijnen voor de alarmgrenzen. |
+
+---
+
 # Systeemarchitectuur
+
+## Blokschema
+
+GitHub tekent dit schema automatisch. Dezelfde tekening staat als afbeelding in
+`docs/blokschema.png`; de oudere draw.io-versie staat in `docs/blokdiagramIoT.drawio`.
+
+```mermaid
+flowchart LR
+    subgraph Sensoren
+        AHT[AHT20<br/>temperatuur + vochtigheid]
+        BMP[BMP280<br/>luchtdruk]
+        CO2[MH-Z19B<br/>CO₂]
+        RAD[HLK-LD2410<br/>radar aanwezigheid]
+        LDR[LDR-module<br/>licht]
+        KNOP[Drukknoppen<br/>POWER / SET / UP]
+    end
+
+    subgraph Actuatoren
+        OLED[OLED SSD1306<br/>tijd + meetwaarden]
+        LED[RGB-led<br/>CO₂-status]
+        MP3[DFPlayer Mini] --> SPK[Luidspreker 2 W]
+    end
+
+    ESP[ESP32-S3<br/>edge device<br/>+ offline buffer]
+
+    AHT -- I²C --> ESP
+    BMP -- I²C --> ESP
+    CO2 -- UART0 --> ESP
+    RAD -- UART2 --> ESP
+    LDR -- ADC --> ESP
+    KNOP -- GPIO --> ESP
+    ESP -- I²C --> OLED
+    ESP -- PWM --> LED
+    ESP -- UART1 --> MP3
+
+    subgraph Render [Render - Docker]
+        API[PHP API<br/>save_data.php<br/>get_device_config.php<br/>get_commando.php]
+        DB[(PostgreSQL)]
+        WEB[Dashboard<br/>HTML, JS, Chart.js]
+    end
+
+    ESP -- "HTTPS POST metingen<br/>(API-sleutel)" --> API
+    API -- "HTTPS: instellingen,<br/>alarmen, led-commando" --> ESP
+    API --> DB
+    DB --> WEB
+    WEB -- "instellingen en<br/>led-commando" --> API
+    METEO[Open-Meteo API<br/>buitentemperatuur] --> WEB
+    USER([Gebruiker<br/>browser, login]) --> WEB
+```
+
+## Gegevensstroom
 
 ```text
 Sensoren
