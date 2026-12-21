@@ -557,7 +557,9 @@ staan in `case/`:
 
 ## Buitenaanzicht
 
-![Gesloten behuizing met deksel](docs/behuizing/behuizing-gesloten.png)
+![Behuizing, vooraanzicht met deksel](docs/behuizing/behuizing-voorkant.png)
+
+![Behuizing, achteraanzicht met de openingen voor batterij en USB](docs/behuizing/behuizing-achterkant.png)
 
 | Maat | Waarde |
 |------|--------|
@@ -571,11 +573,14 @@ staan in `case/`:
 - **Links**: de hoofdbak met het deksel erop. Hierin zitten de pcb, de ESP32-S3
   en de sensoren.
 - **Rechts**: het lagere batterijvak, apart naast de hoofdbak.
-- **Sleuf bovenop het deksel**: voor de lichtsensor (LDR), zodat die het
-  omgevingslicht van boven meet.
-- **Bovenste sleuf aan de voorkant (in het deksel)**: voor het OLED-scherm.
-- **Onderste sleuf aan de voorkant (in de bak)**: voor de aanwezigheidssensor
+- **Sleuf aan de voorkant (in de bak)**: voor de aanwezigheidssensor
   (HLK-LD2410).
+- **Sleuf aan de voorkant (in het deksel)**: voor het OLED-scherm.
+- **Rechthoekig gat bovenop het deksel**: voor de lichtsensor (LDR).
+- **Klein rond gat bovenop het deksel**: voor de RGB-led.
+- **Drie ronde gaten bovenop het deksel**: voor de drukknoppen (POWER, SET
+  en UP).
+- **Groot rond gat bovenop het deksel**: een vakje voor de luidspreker.
 - **Zijwand**: verticale ventilatiesleuven (2,4 mm breed), zodat de sensoren
   de kamerlucht meten en de warmte van de ESP32 weg kan.
 - **Deksel**: wordt met 6 magneten (10 × 3 mm) op de bak gehouden. Er zijn
@@ -583,7 +588,7 @@ staan in `case/`:
 
 ## Binnenkant
 
-![Open behuizing van boven met standoffs en ventilatiesleuven](docs/behuizing/behuizing-open.png)
+![Open behuizing van boven met standoffs en ventilatiesleuven](docs/behuizing/behuizing-binnenkant.png)
 
 - **Standoffs**: de pcb en de batterijmodule rusten op standoffs. Geprinte
   pinnen (`mount hole pin.stl`) gaan door de montagegaten en houden ze op hun
