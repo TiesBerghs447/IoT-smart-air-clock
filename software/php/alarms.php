@@ -6,7 +6,10 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . '/settings/web_auth.php';
 require_once __DIR__ . '/settings/nav.php';
-web_auth_require();
+// Viewers mogen POSTen zodat ze op deze pagina een melding krijgen in plaats
+// van de kale 403-pagina; de rolcontrole gebeurt hieronder.
+web_auth_require(false, true);
+$isAdmin = web_auth_is_admin();
 $webAuthCsrfToken = web_auth_csrf_token();
 web_auth_start_session();
 
@@ -114,6 +117,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
 {
     try
     {
+        if (!$isAdmin)
+        {
+            http_response_code(403);
+            throw new InvalidArgumentException(
+                'Je bent ingelogd als viewer. Alleen een admin kan alarmen instellen of aan- en uitzetten.'
+            );
+        }
+
         $submittedToken =
             $_POST['csrf_token'] ?? '';
 
@@ -556,6 +567,36 @@ catch (Throwable $error)
             <?php endif; ?>
         </section>
     </main>
+
+    <?php if (!$isAdmin): ?>
+        <dialog id="viewerDialog" class="glass dialog">
+            <p>Je bent ingelogd als viewer. Alleen een admin kan alarmen instellen of aan- en uitzetten.</p>
+            <form method="dialog">
+                <button class="btn btn-primary" type="submit">OK</button>
+            </form>
+        </dialog>
+        <script>
+            // Viewer: pop-up tonen in plaats van het formulier te versturen.
+            (() => {
+                const dialog = document.getElementById('viewerDialog');
+                const main = document.querySelector('main');
+
+                main.addEventListener('change', (event) => {
+                    if (event.target.matches('.alarm-toggle-form input[type="checkbox"]')) {
+                        event.stopPropagation();
+                        event.target.checked = !event.target.checked;
+                        dialog.showModal();
+                    }
+                }, true);
+
+                main.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    dialog.showModal();
+                }, true);
+            })();
+        </script>
+    <?php endif; ?>
 </body>
 
 </html>
