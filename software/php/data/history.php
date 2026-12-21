@@ -54,9 +54,7 @@ if ($range === 'custom') {
     $endExclusive = $end->modify('+1 day');
     $rangeSeconds = $endExclusive->getTimestamp() - $start->getTimestamp();
     $bucketSeconds = max(1, (int)ceil($rangeSeconds / 1200));
-    // Datums uit het formulier zijn Belgische tijd; de database rekent in UTC.
-    $whereClause = "timestamp >= (CAST(? AS timestamp) AT TIME ZONE 'Europe/Brussels')"
-        . " AND timestamp < (CAST(? AS timestamp) AT TIME ZONE 'Europe/Brussels')";
+    $whereClause = 'timestamp >= ? AND timestamp < ?';
     $queryParameters = [
         $bucketSeconds,
         $start->format('Y-m-d H:i:s'),
@@ -91,8 +89,9 @@ try
             WHERE $whereClause
         )
         SELECT
-            -- De database draait in UTC: toon de tijd als Belgische tijd.
-            TO_CHAR(TO_TIMESTAMP(bucket * CAST(? AS DOUBLE PRECISION)) AT TIME ZONE 'Europe/Brussels', 'YYYY-MM-DD HH24:MI') AS timestamp,
+            -- De kolom bewaart lokale tijd zonder tijdzone: AT TIME ZONE 'UTC' geeft die
+            -- tijd ongewijzigd terug (anders telt PostgreSQL er de tijdzone nog eens bij).
+            TO_CHAR(TO_TIMESTAMP(bucket * CAST(? AS DOUBLE PRECISION)) AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') AS timestamp,
             AVG(temperature) AS temperature,
             AVG(humidity) AS humidity,
             AVG(pressure) AS pressure,
