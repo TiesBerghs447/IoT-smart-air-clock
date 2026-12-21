@@ -765,7 +765,11 @@ syntax van alle PHP- en JavaScript-bestanden.
 
 ## Gebruikersrollen
 
-Gebruikers staan in de tabel `users` van de database. Maak ze aan met SQL; het
+Er is geen openbare registratie: alleen een admin kan nieuwe gebruikers
+toevoegen, op de accountpagina (`account.php`) onder **Gebruiker toevoegen**,
+met rol viewer of admin. Zo kan niemand anders zomaar de metingen zien.
+
+Gebruikers staan in de tabel `users` van de database. De eerste admin maak je met SQL; het
 wachtwoord wordt met bcrypt gehasht door `pgcrypto` (dat werkt met PHP
 `password_verify()`):
 
@@ -857,7 +861,8 @@ Gebruikers staan in de tabel `users` met een rol **admin** of **viewer**.
 Een admin mag alles wijzigen. Een viewer mag alles bekijken, maar elke
 schrijfactie (POST) geeft HTTP 403. Wachtwoorden zijn met bcrypt gehasht, na
 5 foute pogingen wordt een account 15 minuten geblokkeerd, en elke gebruiker
-kan zijn eigen wachtwoord wijzigen.
+kan zijn eigen wachtwoord wijzigen. Alleen een admin kan nieuwe gebruikers
+(viewer of admin) toevoegen op de accountpagina.
 
 - Code: `software/php/login.php`, `software/php/settings/web_auth.php`, `software/php/account.php`,
   tabel `users` in `software/php/schema.sql`
