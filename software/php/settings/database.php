@@ -2,7 +2,7 @@
 
 function database_connection(): PDO
 {
-    return new PDO(
+    $connection = new PDO(
         sprintf(
             "pgsql:host=%s;port=%s;dbname=%s",
             getenv("DB_HOST"),
@@ -15,4 +15,9 @@ function database_connection(): PDO
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
         ]
     );
+
+    // De database draait in UTC; zonder dit tonen de grafieken UTC-tijd (1 uur te vroeg).
+    $connection->exec("SET TIME ZONE 'Europe/Brussels'");
+
+    return $connection;
 }
