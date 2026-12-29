@@ -555,6 +555,10 @@ staan in `case/`:
 | `mount hole pin.stl` | Pinnen voor de standoffs |
 | `smart air clock.3mf` | Printproject met alle onderdelen |
 
+## De afgewerkte klok
+
+![De afgewerkte Smart Air Clock: OLED-scherm, RGB-led, luidspreker, lichtsensor en drie knoppen](docs/pcb/foto-klok.jpg)
+
 ## Buitenaanzicht
 
 ![Behuizing, vooraanzicht met deksel](docs/behuizing/behuizing-voorkant.png)
@@ -919,10 +923,22 @@ sensoren, de RGB-led en de connectoren samenkomen.
   - Altium-project: `PCB/SMART-AIR-CLOCK/` (`Sheet1.SchDoc` = schema, `PCB1.PcbDoc` = layout)
   - Gerbers voor productie: `PCB/gem/` en `PCB/upload/gerber.zip`
   - 3D-model: `PCB/PCB1.step`
-  - Foto's en afbeeldingen: `docs/pcb/` (schema, layout en de gesoldeerde print)
+  - Afbeeldingen: `docs/pcb/` (schema, layout en een foto van de gebouwde klok)
 - Bekende fout in versie 1: de GND-pinnen van de DFPlayer zijn niet verbonden. Oplossing: een
   draadbrug van de DFPlayer-GND naar een GND-punt op de print.
 - Demo: toon de gesoldeerde print in de behuizing en het schema in Altium.
+
+**Schema**
+
+![PCB-schema in Altium](docs/pcb/schema.png)
+
+**Layout**
+
+![PCB-layout in Altium](docs/pcb/layout.png)
+
+**De gebouwde klok** (de print zit in de behuizing)
+
+![De afgewerkte Smart Air Clock](docs/pcb/foto-klok.jpg)
 
 ## Reserves
 
