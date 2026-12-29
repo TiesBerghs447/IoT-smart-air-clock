@@ -6,6 +6,12 @@
 -- Nodig om wachtwoorden met bcrypt te hashen vanuit SQL (gebruikers aanmaken).
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
+-- Metingen worden als Belgische lokale tijd bewaard (zie measurements.timestamp).
+-- Geldt voor nieuwe verbindingen met deze database.
+DO $$ BEGIN
+    EXECUTE format('ALTER DATABASE %I SET timezone = %L', current_database(), 'Europe/Brussels');
+END $$;
+
 CREATE TABLE IF NOT EXISTS measurements (
     id          BIGSERIAL PRIMARY KEY,
     temperature DOUBLE PRECISION NOT NULL,   -- °C
@@ -14,7 +20,9 @@ CREATE TABLE IF NOT EXISTS measurements (
     co2         INTEGER          NOT NULL,   -- ppm
     light       INTEGER,                     -- ADC 0..4095
     presence    SMALLINT,                    -- 0 of 1
-    timestamp   TIMESTAMPTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP
+    -- Lokale tijd (Europe/Brussels) zonder tijdzone, zoals in de database op Render.
+    -- history.php houdt hier rekening mee bij het groeperen per tijdvak.
+    timestamp   TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Dashboard en historiek zoeken altijd op tijd.

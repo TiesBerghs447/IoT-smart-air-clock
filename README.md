@@ -142,7 +142,7 @@ Per onderdeel: wat er gekozen is en waarom.
 | Communicatie | HTTPS (REST) met API-sleutel | De ESP32 stuurt elke 30 s één meting en haalt instellingen op: een eenvoudig vraag-en-antwoordpatroon. HTTPS gebruikt poort 443, die op elk netwerk openstaat, en de webserver doet de versleuteling. Een MQTT-broker zou een extra dienst zijn om te hosten en te beveiligen, zonder voordeel bij één toestel. |
 | Backend | PHP 8.2 met Apache, in Docker | Eén container bevat zowel de API als het dashboard. Docker maakt het lokaal en online identiek. |
 | Hosting | Render | Gratis webservice met HTTPS, een beheerde PostgreSQL-database en automatisch opnieuw uitrollen bij elke push naar GitHub. Het eerste plan (InfinityFree) blokkeert verzoeken die niet uit een browser komen met een JavaScript-controle, waardoor de ESP32 er niet naar kon posten. |
-| Database | PostgreSQL | Wordt door Render beheerd aangeboden. Tijdzones (`TIMESTAMPTZ`) en tijdvensters (`INTERVAL '30 minutes'`) zijn ingebouwd, wat de trend- en historiekquery's eenvoudig maakt. |
+| Database | PostgreSQL | Wordt door Render beheerd aangeboden. Tijdzones (de database staat op `Europe/Brussels`, metingen worden als lokale tijd bewaard) en tijdvensters (`INTERVAL '30 minutes'`) zijn ingebouwd, wat de trend- en historiekquery's eenvoudig maakt. |
 | Grafieken | Chart.js | Lichte bibliotheek zonder bouwstap: één script-tag volstaat. Ondersteunt tijdassen en lijnen voor de alarmgrenzen. |
 
 ---
