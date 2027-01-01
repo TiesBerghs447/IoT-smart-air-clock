@@ -1,4 +1,5 @@
 #include "sensors.h"
+#include "debug.h"
 #include "globals.h"
 #include "display.h"
 
@@ -46,7 +47,7 @@ static uint16_t lastValidCo2 = 400;
 // probleem dan weg (I2C-bus terug vrij).
 static void sensorFatal(const char* message)
 {
-    Serial.println(message);
+    DEBUG_PRINTLN(message);
     showBootMessage(message);
     showBootMessage("Herstart in 10 s");
 
@@ -68,14 +69,14 @@ void initSensors()
         sensorFatal("AHT20 NIET GEVONDEN");
     }
 
-    Serial.println("AHT20 OK");
+    DEBUG_PRINTLN("AHT20 OK");
 
     if (!bmp.begin(0x77))
     {
         sensorFatal("BMP280 NIET GEVONDEN");
     }
 
-    Serial.println("BMP280 OK");
+    DEBUG_PRINTLN("BMP280 OK");
 
     MHZ19_UART.begin(
         9600,
@@ -90,8 +91,8 @@ void initSensors()
 
     co2UART.setABCFunction(false);
 
-    Serial.println("MH-Z19 OK");
-    Serial.println();
+    DEBUG_PRINTLN("MH-Z19 OK");
+    DEBUG_PRINTLN();
 
     pinMode(LIGHT_SENSOR_PIN, INPUT);
 
@@ -107,11 +108,11 @@ void initSensors()
 
     if(radarConnected)
     {
-        Serial.println("LD2410 OK");
+        DEBUG_PRINTLN("LD2410 OK");
     }
     else
     {
-        Serial.println("LD2410 NIET GEVONDEN");
+        DEBUG_PRINTLN("LD2410 NIET GEVONDEN");
     }
 }
 
@@ -139,7 +140,7 @@ void updateSensors()
     }
     else
     {
-        Serial.println("AHT20 leesfout, vorige waarde behouden");
+        DEBUG_PRINTLN("AHT20 leesfout, vorige waarde behouden");
     }
 
     float pressure =
@@ -155,7 +156,7 @@ void updateSensors()
     }
     else
     {
-        Serial.println("BMP280 leesfout, vorige waarde behouden");
+        DEBUG_PRINTLN("BMP280 leesfout, vorige waarde behouden");
     }
 
     // Pas uploaden als alle I2C-waarden minstens één keer echt gelezen zijn
@@ -192,34 +193,34 @@ void updateSensors()
 
     sensorData.co2 = lastValidCo2;
 
-    Serial.print("CO2: ");
-    Serial.print(sensorData.co2);
-    Serial.println(" ppm");
+    DEBUG_PRINT("CO2: ");
+    DEBUG_PRINT(sensorData.co2);
+    DEBUG_PRINTLN(" ppm");
 
-    Serial.print("Temperatuur: ");
-    Serial.print(sensorData.temperature);
-    Serial.println(" °C");
+    DEBUG_PRINT("Temperatuur: ");
+    DEBUG_PRINT(sensorData.temperature);
+    DEBUG_PRINTLN(" °C");
 
-    Serial.print("Vochtigheid: ");
-    Serial.print(sensorData.humidity);
-    Serial.println(" %");
+    DEBUG_PRINT("Vochtigheid: ");
+    DEBUG_PRINT(sensorData.humidity);
+    DEBUG_PRINTLN(" %");
 
-    Serial.print("Druk: ");
-    Serial.print(sensorData.pressure);
-    Serial.println(" hPa");
+    DEBUG_PRINT("Druk: ");
+    DEBUG_PRINT(sensorData.pressure);
+    DEBUG_PRINTLN(" hPa");
 
-    Serial.print("Presence: ");
+    DEBUG_PRINT("Presence: ");
     if(sensorData.presence)
     {
-        Serial.println("JA");
+        DEBUG_PRINTLN("JA");
     }
     else
     {
-        Serial.println("NEE");
+        DEBUG_PRINTLN("NEE");
     }
 
 
-    Serial.println();
+    DEBUG_PRINTLN();
 }
 
 int readLightLevel()

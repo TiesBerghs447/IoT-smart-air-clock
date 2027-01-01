@@ -1,4 +1,5 @@
 #include "netwerk.h"
+#include "debug.h"
 #include "config.h"
 #include "api.h"
 #include "globals.h"
@@ -84,7 +85,7 @@ static void startWatchdog()
 
     esp_task_wdt_add(NULL);   // loop-taak bewaken
 
-    Serial.println("Watchdog actief");
+    DEBUG_PRINTLN("Watchdog actief");
 }
 
 // Zet de LED alleen als de kleur echt verandert
@@ -133,7 +134,7 @@ static void uploadOrBuffer()
 {
     if(!sensorData.valid)
     {
-        Serial.println("Nog geen geldige meting, upload overgeslagen");
+        DEBUG_PRINTLN("Nog geen geldige meting, upload overgeslagen");
         return;
     }
 
@@ -147,11 +148,11 @@ static void uploadOrBuffer()
             sensorData.presence
         );
 
-    Serial.print(
+    DEBUG_PRINT(
         "Upload resultaat: "
     );
 
-    Serial.println(
+    DEBUG_PRINTLN(
         success
     );
 
@@ -179,8 +180,8 @@ static void uploadOrBuffer()
 
     bufferPush(m);
 
-    Serial.print("Gebufferd, wachtrij = ");
-    Serial.println(bufferCount());
+    DEBUG_PRINT("Gebufferd, wachtrij = ");
+    DEBUG_PRINTLN(bufferCount());
 }
 
 // Oudste gebufferde meting doorsturen zodra er weer verbinding is.
@@ -208,14 +209,14 @@ static void flushBuffer()
     {
         bufferPop();
 
-        Serial.print("Buffer verstuurd, nog ");
-        Serial.println(bufferCount());
+        DEBUG_PRINT("Buffer verstuurd, nog ");
+        DEBUG_PRINTLN(bufferCount());
     }
 }
 
 void setup()
 {
-    Serial.begin(115200);
+    DEBUG_BEGIN(115200);
 
     initDisplay();
 
@@ -240,16 +241,16 @@ void setup()
     showBootMessage("Downloading config");
     downloadConfig();
     lastConfigSync = millis();
-    Serial.println("CONFIG:");
+    DEBUG_PRINTLN("CONFIG:");
 
-    Serial.print("co2GoodMax=");
-    Serial.println(deviceConfig.co2GoodMax);
+    DEBUG_PRINT("co2GoodMax=");
+    DEBUG_PRINTLN(deviceConfig.co2GoodMax);
 
-    Serial.print("co2WarningMax=");
-    Serial.println(deviceConfig.co2WarningMax);
+    DEBUG_PRINT("co2WarningMax=");
+    DEBUG_PRINTLN(deviceConfig.co2WarningMax);
 
-    Serial.print("uploadInterval=");
-    Serial.println(deviceConfig.uploadInterval);
+    DEBUG_PRINT("uploadInterval=");
+    DEBUG_PRINTLN(deviceConfig.uploadInterval);
 
     showBootMessage("Init sensors");
     initSensors();
@@ -285,18 +286,18 @@ void setup()
         millis() - ntpStart < 15000
     )
     {
-        Serial.println("Wachten op tijd...");
+        DEBUG_PRINTLN("Wachten op tijd...");
     }
 
     if(getLocalTime(&timeinfo, 10))
     {
         showBootMessage("Tijd ontvangen");
-        Serial.println("Tijd ontvangen");
+        DEBUG_PRINTLN("Tijd ontvangen");
     }
     else
     {
         showBootMessage("Nog geen tijd");
-        Serial.println("Nog geen tijd, later opnieuw");
+        DEBUG_PRINTLN("Nog geen tijd, later opnieuw");
     }
 
     initButtons();
@@ -318,6 +319,7 @@ void loop()
     unsigned long now = millis();
 
     maintainWiFi();
+    handleOTA();
 
     audioUpdate();   // laat het alarmgeluid herhalen tot het gestopt wordt
 
@@ -391,7 +393,7 @@ void loop()
         //  seriële monitor vol spamde)
         if(powerPress)
         {
-            Serial.println("WAKE UP");
+            DEBUG_PRINTLN("WAKE UP");
             powerOffMode = false;
             displayOffByUser = false;
             setAlarmMenuState(ALARM_NORMAL);
@@ -404,7 +406,7 @@ void loop()
     {
         if(powerLong)
         {
-            Serial.println("POWER OFF MODE");
+            DEBUG_PRINTLN("POWER OFF MODE");
 
             powerOffMode = true;
 
@@ -453,7 +455,7 @@ void loop()
         {
             startEditAlarm();
 
-            Serial.println("SET PRESSED IN ALARM_LIST");
+            DEBUG_PRINTLN("SET PRESSED IN ALARM_LIST");
 
             setAlarmMenuState(
                 ALARM_SET_HOUR
@@ -610,7 +612,7 @@ void loop()
     {
         if(upPress)
         {
-            Serial.println("DELETE CONFIRMED");
+            DEBUG_PRINTLN("DELETE CONFIRMED");
 
             removeAlarm(
                 getSelectedAlarm()
@@ -623,7 +625,7 @@ void loop()
 
         if(powerPress)
         {
-            Serial.println("DELETE CANCELLED");
+            DEBUG_PRINTLN("DELETE CANCELLED");
 
             setAlarmMenuState(
                 ALARM_LIST
@@ -662,8 +664,8 @@ void loop()
         lastState
     )
     {
-        Serial.print("STATE = ");
-        Serial.println(
+        DEBUG_PRINT("STATE = ");
+        DEBUG_PRINTLN(
             getAlarmMenuState()
         );
 
@@ -714,7 +716,7 @@ void loop()
         if(!screenOn)
         {
             clearDisplay();
-            Serial.println("Display uit");
+            DEBUG_PRINTLN("Display uit");
         }
 
         lastScreenOn = screenOn;

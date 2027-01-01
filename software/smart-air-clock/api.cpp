@@ -1,4 +1,5 @@
 #include "api.h"
+#include "debug.h"
 #include "config.h"
 #include "alarm.h"
 #include "netwerk.h"
@@ -143,7 +144,7 @@ static bool pushLocalAlarms()
         else if(newId == ALARM_UPLOAD_REJECTED)
         {
             // Server weigert (bv. al 5 alarmen): de serverlijst wint.
-            Serial.println("Alarm geweigerd door server");
+            DEBUG_PRINTLN("Alarm geweigerd door server");
         }
         else
         {
@@ -176,11 +177,11 @@ bool downloadConfig()
     int responseCode =
         http.GET();
 
-    Serial.print(
+    DEBUG_PRINT(
         "Config HTTP code: "
     );
 
-    Serial.println(
+    DEBUG_PRINTLN(
         responseCode
     );
 
@@ -205,7 +206,7 @@ bool downloadConfig()
 
     if(error)
     {
-        Serial.println(
+        DEBUG_PRINTLN(
             "JSON fout"
         );
 
@@ -304,11 +305,11 @@ bool downloadConfig()
         replaceAlarms(newAlarms, count);
     }
 
-    Serial.print(
+    DEBUG_PRINT(
         "Alarmen geladen: "
     );
 
-    Serial.println(
+    DEBUG_PRINTLN(
         getAlarmCount()
     );
 
@@ -317,7 +318,7 @@ bool downloadConfig()
         Alarm alarm =
             getAlarm(i);
 
-        Serial.printf(
+        DEBUG_PRINTF(
             "Alarm %d: %02d:%02d %s %s\n",
             i + 1,
             alarm.hour,
@@ -399,11 +400,11 @@ bool uploadMeasurement(
             String((unsigned long)timestamp);
     }
 
-    Serial.println(
+    DEBUG_PRINTLN(
         "Payload:"
     );
 
-    Serial.println(
+    DEBUG_PRINTLN(
         payload
     );
 
@@ -412,22 +413,22 @@ bool uploadMeasurement(
             payload
         );
 
-    Serial.print(
+    DEBUG_PRINT(
         "HTTP code: "
     );
 
-    Serial.println(
+    DEBUG_PRINTLN(
         responseCode
     );
 
     String response =
         http.getString();
 
-    Serial.print(
+    DEBUG_PRINT(
         "Response: "
     );
 
-    Serial.println(
+    DEBUG_PRINTLN(
         response
     );
 
@@ -454,14 +455,14 @@ bool deleteAlarmServer(int id)
     String data =
         "id=" + String(id);
 
-    Serial.print("DELETE ID: ");
-    Serial.println(id);
+    DEBUG_PRINT("DELETE ID: ");
+    DEBUG_PRINTLN(id);
 
     int code =
         http.POST(data);
 
-    Serial.print("DELETE CODE: ");
-    Serial.println(code);
+    DEBUG_PRINT("DELETE CODE: ");
+    DEBUG_PRINTLN(code);
 
     http.end();
 
@@ -502,8 +503,8 @@ int uploadAlarmServer(const Alarm& alarm)
 
     http.end();
 
-    Serial.print("ALARM UPLOAD CODE: ");
-    Serial.println(code);
+    DEBUG_PRINT("ALARM UPLOAD CODE: ");
+    DEBUG_PRINTLN(code);
 
     if(code == 409)
     {

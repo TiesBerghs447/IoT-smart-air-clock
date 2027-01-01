@@ -10,4 +10,8 @@
 // (minstens 32 willekeurige tekens, bv. `openssl rand -hex 24`).
 #define API_KEY "vervang-door-een-lange-willekeurige-sleutel"
 
+// Wachtwoord om firmware via wifi te uploaden (Arduino IDE vraagt erom).
+// Laat je deze regel weg, dan staat uploaden via wifi uit.
+#define OTA_PASSWORD "kies-een-sterk-wachtwoord"
+
 #endif

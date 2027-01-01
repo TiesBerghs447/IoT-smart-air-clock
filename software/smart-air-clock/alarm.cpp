@@ -1,4 +1,5 @@
 #include "alarm.h"
+#include "debug.h"
 #include "audio.h"
 #include "config.h"
 
@@ -185,7 +186,7 @@ bool addAlarm(
 
 void removeAlarm(int index)
 {
-    Serial.println("REMOVE ALARM CALLED");
+    DEBUG_PRINTLN("REMOVE ALARM CALLED");
 
     if(
         index < 0 ||
@@ -198,16 +199,16 @@ void removeAlarm(int index)
     int alarmId =
         getAlarmId(index);
 
-    Serial.print("ALARM ID = ");
-    Serial.println(alarmId);
+    DEBUG_PRINT("ALARM ID = ");
+    DEBUG_PRINTLN(alarmId);
 
     if(alarmId > 0)
     {
         bool success =
             deleteAlarmServer(alarmId);
 
-        Serial.print("Delete result: ");
-        Serial.println(success);
+        DEBUG_PRINT("Delete result: ");
+        DEBUG_PRINTLN(success);
 
         // Offline? Onthouden en bij de volgende sync opnieuw proberen.
         if(!success && pendingDeleteCount < MAX_ALARMS)
@@ -399,7 +400,7 @@ void updateAlarm()
         millis() - ringStartedAt >= ALARM_MAX_RING_MS
     )
     {
-        Serial.println("Alarm automatisch gestopt (timeout)");
+        DEBUG_PRINTLN("Alarm automatisch gestopt (timeout)");
         stopAlarm();
     }
 
@@ -758,11 +759,11 @@ void loadAlarms()
 
     prefs.end();
 
-    Serial.println("Alarmen geladen:");
+    DEBUG_PRINTLN("Alarmen geladen:");
 
     for (int i = 0; i < alarmCount; i++)
     {
-        Serial.printf(
+        DEBUG_PRINTF(
             "A%d ID=%d %02d:%02d %s SOUND=%s\n",
             i + 1,
             alarms[i].id,

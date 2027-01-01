@@ -1,4 +1,5 @@
 #include "display.h"
+#include "debug.h"
 #include "alarm.h"
 
 #include <Wire.h>
@@ -50,7 +51,7 @@ void initDisplay()
     )
     {
         // Vroeger: while(true) -> het hele toestel bleef hangen.
-        Serial.println(
+        DEBUG_PRINTLN(
             "OLED NIET GEVONDEN, verder zonder scherm"
         );
 
@@ -62,7 +63,7 @@ void initDisplay()
     display.clearDisplay();
     display.display();
 
-    Serial.println("OLED OK");
+    DEBUG_PRINTLN("OLED OK");
 }
 
 void updateDisplay(

@@ -751,6 +751,8 @@ Meer details over de API staan in `software/php/ESP32_API.md`.
    `API_BASE_URL` en `API_KEY` in (dezelfde sleutel als `ESP_API_KEY`).
    `secrets.h` staat in `.gitignore` en komt niet op GitHub.
 5. Open `software/smart-air-clock/smart-air-clock.ino` en upload.
+   Seriële debugberichten zet je aan of uit met `#define SERIAL_DEBUG 1` (aan) of `0` (uit)
+   in `software/smart-air-clock/debug.h`. Uit = geen `Serial.begin()` en geen prints.
 6. Eerste start: verbind met het wifi-netwerk **SmartAirClock** en kies je
    eigen wifi in het portaal. Zonder wifi werkt de klok lokaal verder en
    worden metingen gebufferd.

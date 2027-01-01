@@ -1,4 +1,5 @@
 #include "audio.h"
+#include "debug.h"
 #include "display.h"
 
 #include <Arduino.h>
@@ -14,7 +15,7 @@ static uint16_t currentTrack = 1;
 void audioInit()
 {
     showBootMessage("[AUDIO] Init start");
-    Serial.println("[AUDIO] Init start");
+    DEBUG_PRINTLN("[AUDIO] Init start");
 
     mp3Serial.begin(9600, SERIAL_8N1, 18, 17);
 
@@ -23,13 +24,13 @@ void audioInit()
     bool ok = dfPlayer.begin(mp3Serial);
 
 
-    Serial.print("[AUDIO] begin() = ");
-    Serial.println(ok);
+    DEBUG_PRINT("[AUDIO] begin() = ");
+    DEBUG_PRINTLN(ok);
 
     if (!ok)
     {
         showBootMessage("[AUDIO] DFPlayer FAIL");
-        Serial.println("[AUDIO] DFPlayer FAIL");
+        DEBUG_PRINTLN("[AUDIO] DFPlayer FAIL");
         delay(500);
         return;
     }
@@ -37,14 +38,14 @@ void audioInit()
     audioReady = true;
 
     showBootMessage("[AUDIO] DFPlayer OK");
-    Serial.println("[AUDIO] DFPlayer OK");
+    DEBUG_PRINTLN("[AUDIO] DFPlayer OK");
     delay(500);
 
-    Serial.print("Files=");
-    Serial.println(dfPlayer.readFileCounts());
+    DEBUG_PRINT("Files=");
+    DEBUG_PRINTLN(dfPlayer.readFileCounts());
 
-    Serial.print("Volume=");
-    Serial.println(dfPlayer.readVolume());
+    DEBUG_PRINT("Volume=");
+    DEBUG_PRINTLN(dfPlayer.readVolume());
 
     dfPlayer.volume(20);
 }
@@ -53,7 +54,7 @@ void audioPlay(uint16_t track)
 {
     if(!audioReady)
     {
-        Serial.println("[AUDIO] Geen DFPlayer, kan niet afspelen");
+        DEBUG_PRINTLN("[AUDIO] Geen DFPlayer, kan niet afspelen");
         return;
     }
 
@@ -63,8 +64,8 @@ void audioPlay(uint16_t track)
 
     audioPlaying = true;
 
-    Serial.print("[AUDIO] Play track ");
-    Serial.println(track);
+    DEBUG_PRINT("[AUDIO] Play track ");
+    DEBUG_PRINTLN(track);
 }
 
 void audioStop()
@@ -79,21 +80,21 @@ void audioStop()
 
     audioPlaying = false;
 
-    Serial.println("[AUDIO] Stop");
+    DEBUG_PRINTLN("[AUDIO] Stop");
 }
 
 void audioPause()
 {
     dfPlayer.pause();
 
-    Serial.println("[AUDIO] Pause");
+    DEBUG_PRINTLN("[AUDIO] Pause");
 }
 
 void audioResume()
 {
     dfPlayer.start();
 
-    Serial.println("[AUDIO] Resume");
+    DEBUG_PRINTLN("[AUDIO] Resume");
 }
 
 void audioSetVolume(uint8_t volume)
@@ -110,8 +111,8 @@ void audioSetVolume(uint8_t volume)
 
     dfPlayer.volume(volume);
 
-    Serial.print("[AUDIO] Volume ");
-    Serial.println(volume);
+    DEBUG_PRINT("[AUDIO] Volume ");
+    DEBUG_PRINTLN(volume);
 }
 
 void audioUpdate()
@@ -130,9 +131,9 @@ void audioUpdate()
         {
             case DFPlayerPlayFinished:
             {
-                Serial.print("[AUDIO] Track ");
-                Serial.print(value);
-                Serial.println(" klaar, opnieuw starten");
+                DEBUG_PRINT("[AUDIO] Track ");
+                DEBUG_PRINT(value);
+                DEBUG_PRINTLN(" klaar, opnieuw starten");
 
                 delay(100);
 
@@ -143,8 +144,8 @@ void audioUpdate()
 
             case DFPlayerError:
             {
-                Serial.print("[AUDIO] Error ");
-                Serial.println(value);
+                DEBUG_PRINT("[AUDIO] Error ");
+                DEBUG_PRINTLN(value);
 
                 break;
             }
